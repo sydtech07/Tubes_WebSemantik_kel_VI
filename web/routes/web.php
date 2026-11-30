@@ -43,6 +43,12 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('/dataset', [\App\Http\Controllers\AdminOperationsController::class, 'dataset'])->name('dataset');
+        Route::get('/kualitas-data', [\App\Http\Controllers\AdminDataQualityController::class, 'index'])->name('data-quality');
+        Route::get('/kualitas-data/film/{tmdbId}/wikidata', [\App\Http\Controllers\AdminDataQualityController::class, 'candidates'])->whereNumber('tmdbId')->name('data-quality.candidates');
+        Route::post('/kualitas-data/film/{tmdbId}/wikidata', [\App\Http\Controllers\AdminDataQualityController::class, 'reconcile'])->whereNumber('tmdbId')->name('data-quality.reconcile');
+        Route::get('/booking', [\App\Http\Controllers\AdminBookingController::class, 'index'])->name('bookings');
+        Route::post('/booking/{booking}/sinkronisasi', [\App\Http\Controllers\AdminBookingController::class, 'sync'])->name('bookings.sync');
+        Route::post('/booking/{booking}/lepas-kursi', [\App\Http\Controllers\AdminBookingController::class, 'release'])->name('bookings.release');
         Route::get('/', [AdminController::class, 'index'])->name('dashboard');
         Route::get('/ulasan/tambah', [AdminController::class, 'create'])->name('reviews.create');
         Route::post('/ulasan', [AdminController::class, 'store'])->name('reviews.store');

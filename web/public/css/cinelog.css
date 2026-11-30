@@ -995,6 +995,7 @@ h4,
 .cl-film-hero-inner {
     position: relative;
     z-index: 2;
+    overflow-x: clip;
     padding-top: 1.5rem;
     padding-bottom: 2.5rem;
 }
@@ -1800,8 +1801,11 @@ input:focus-visible {
     .cl-bk-mapwrap {
         order: -1;
         position: static;
+        display: flex;
+        flex-direction: column;
     }
     .cl-bk-map {
+        order: -1;
         height: 360px;
     }
     .cl-bk-list {
@@ -2074,7 +2078,25 @@ input:focus-visible {
 @media (max-width: 575.98px) {
     .cl-chat {
         right: 12px;
-        bottom: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    .cl-chat-fab {
+        width: 3rem;
+        height: 3rem;
+        justify-content: center;
+        padding: 0;
+        font-size: 1.1rem;
+    }
+    .cl-chat-fab span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
     }
     .cl-chat-panel {
         position: fixed;
@@ -2083,6 +2105,52 @@ input:focus-visible {
         bottom: 10px;
         width: auto;
         height: min(78vh, 600px);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .cl-panel > .table {
+        font-size: 0.84rem;
+    }
+    .cl-panel > .table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .cl-panel > .table tbody tr {
+        display: block;
+        padding: 0.65rem 0.9rem;
+        border-top: 1px solid var(--cl-line);
+    }
+    .cl-panel > .table tbody tr:first-child {
+        border-top: 0;
+    }
+    .cl-panel > .table tbody td {
+        display: grid;
+        grid-template-columns: minmax(6.5rem, 36%) minmax(0, 1fr);
+        gap: 0.65rem;
+        padding: 0.35rem 0;
+        border: 0;
+        overflow-wrap: anywhere;
+    }
+    .cl-panel > .table tbody td::before {
+        content: attr(data-label);
+        color: var(--cl-muted);
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+    .cl-panel > .table tbody td:only-child {
+        display: block;
+        text-align: center;
+    }
+    .cl-panel > .table tbody td:only-child::before {
+        content: none;
     }
 }
 .cl-film-status-badge {

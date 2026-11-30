@@ -144,6 +144,19 @@ class SparqlClient
         return (bool) ($json['boolean'] ?? false);
     }
 
+    /** Execute a SPARQL Update against the configured Fuseki dataset. */
+    public function update(string $update): void
+    {
+        $response = Http::asForm()
+            ->withHeaders(['User-Agent' => 'CinelogStudentProject/0.1 (academic film catalog)'])
+            ->timeout(30)
+            ->post($this->dataset . '/update', ['update' => $update]);
+
+        if ($response->failed()) {
+            throw new RuntimeException('Fuseki update gagal (HTTP '.$response->status().'): '.mb_substr($response->body(), 0, 300));
+        }
+    }
+
     /** DESCRIBE sebuah resource; hasilnya teks Turtle. */
     public function describe(string $iri): string
     {

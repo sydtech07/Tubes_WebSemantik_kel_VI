@@ -54,7 +54,7 @@ class CinemaRepository
                 'id' => trim((string) ($row['cinema_id'] ?? '')),
                 'name' => trim((string) ($row['name'] ?? '')),
                 'chain' => trim((string) ($row['brand'] ?? '')),
-                'address' => trim((string) ($row['street_address'] ?? '')),
+                'address' => $this->streetAddress((string) ($row['street_address'] ?? ''), (string) ($row['address_locality'] ?? '')),
                 'city' => trim((string) ($row['address_locality'] ?? '')),
                 'district' => trim((string) ($row['district'] ?? '')),
                 'region' => trim((string) ($row['address_region'] ?? '')),
@@ -68,5 +68,15 @@ class CinemaRepository
         fclose($handle);
 
         return self::$rows = $rows;
+    }
+
+    private function streetAddress(string $address, string $city): string
+    {
+        $address = trim($address);
+        $city = trim($city);
+        if ($city !== '' && strcasecmp(mb_substr($address, -mb_strlen($city)), $city) === 0) {
+            $address = rtrim(mb_substr($address, 0, -mb_strlen($city)), " ,.-\t\n\r\0\x0B");
+        }
+        return $address;
     }
 }

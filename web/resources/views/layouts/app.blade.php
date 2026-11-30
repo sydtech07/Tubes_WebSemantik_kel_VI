@@ -146,8 +146,9 @@
 })();
 </script>
 <!-- Widget Chatbot CINÉLOG (gaya: public/css/cinelog.css, bagian .cl-chat) -->
+@unless (request()->routeIs('login', 'register'))
 <div id="clChat" class="cl-chat" data-endpoint="{{ route('chatbot.send', [], false) }}" data-token="{{ csrf_token() }}">
-    <button id="clChatToggle" class="cl-chat-fab" type="button" aria-expanded="false" aria-controls="clChatPanel">
+    <button id="clChatToggle" class="cl-chat-fab" type="button" aria-label="Tanya CINÉLOG" aria-expanded="false" aria-controls="clChatPanel">
         <i class="bi bi-chat-dots-fill" aria-hidden="true"></i><span>Tanya CINÉLOG</span>
     </button>
 
@@ -178,6 +179,7 @@
         <p class="cl-chat-note">Jawaban AI bisa keliru. Cek detail film di katalog.</p>
     </section>
 </div>
+@endunless
 
 <script>
 (function () {

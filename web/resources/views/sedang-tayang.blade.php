@@ -96,12 +96,13 @@
             <i class="bi bi-film display-4 text-muted"></i>
 
             <p class="mt-3 mb-1 fw-semibold">
-                Tidak ada film yang sedang tayang
-                @if ($selectedCity)
-                    di {{ $selectedCity }}
-                @endif
-                .
+                Tidak ada film yang sedang tayang{{ $selectedCity ? ' di '.$selectedCity : '' }}.
             </p>
+            <p class="cl-sub small mb-3">Jadwal pada dataset demo dapat berakhir. Coba periksa bioskop atau jelajahi katalog film.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a class="btn btn-cl btn-sm" href="{{ route('cinemas') }}"><i class="bi bi-geo-alt me-1"></i> Lihat bioskop</a>
+                <a class="btn btn-ghost btn-sm" href="{{ route('home') }}"><i class="bi bi-film me-1"></i> Jelajahi film</a>
+            </div>
         </div>
 
     @else

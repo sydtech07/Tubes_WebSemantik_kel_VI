@@ -78,9 +78,9 @@
                 <tbody>
                 @foreach ($result['characters'] as $c)
                     <tr>
-                        <td>{{ $c['character'] }}</td>
-                        <td><a href="{{ route('person.show', ['id' => $c['actor_id']]) }}">{{ $c['actor'] }}</a></td>
-                        <td><a href="{{ route('film.show', $c['slug']) }}">{{ $c['title'] }}</a></td>
+                        <td data-label="Karakter">{{ $c['character'] }}</td>
+                        <td data-label="Diperankan oleh"><a href="{{ route('person.show', ['id' => $c['actor_id']]) }}">{{ $c['actor'] }}</a></td>
+                        <td data-label="Film"><a href="{{ route('film.show', $c['slug']) }}">{{ $c['title'] }}</a></td>
                     </tr>
                 @endforeach
                 </tbody>

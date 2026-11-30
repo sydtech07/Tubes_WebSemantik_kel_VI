@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Dashboard admin - CINÉLOG')
 @section('content')
-<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Menu admin"><a href="{{ route('admin.dataset') }}" class="btn btn-ghost"><i class="bi bi-database-check me-1"></i> Status dataset</a></nav>
+<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Menu admin"><a href="{{ route('admin.dataset') }}" class="btn btn-ghost"><i class="bi bi-database-check me-1"></i> Status dataset</a><a href="{{ route('admin.data-quality') }}" class="btn btn-ghost"><i class="bi bi-clipboard-data me-1"></i> Kualitas data</a><a href="{{ route('admin.bookings') }}" class="btn btn-ghost"><i class="bi bi-ticket-perforated me-1"></i> Booking & pembayaran</a></nav>
 <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div><span class="cl-kicker mb-2">Admin</span><h1 class="h3 mb-1">Di balik layar CINÉLOG</h1><p class="cl-sub mb-0">Pantau komunitas dan kelola ulasan penonton.</p></div>
     <a href="#moderasi" class="btn btn-ghost"><i class="bi bi-chat-square-text me-1"></i> Kelola ulasan</a>
