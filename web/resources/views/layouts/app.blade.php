@@ -45,12 +45,12 @@
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('home', 'film.show', 'search', 'person.show') ? 'active' : '' }}" href="{{ route('home') }}">Katalog</a>
                 </li>
-                <!-- <li class="nav-item">
+                <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('cinemas') ? 'active' : '' }}" href="{{ route('cinemas') }}">Bioskop</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('screenings.*') ? 'active' : '' }}" href="{{ route('screenings.now') }}">Sedang Tayang</a>
-                </li> -->
+                </li>
             </ul>
                        <form class="cl-search position-relative" role="search" action="{{ route('search') }}" method="get">
                 <div class="input-group">
@@ -189,12 +189,43 @@
     var form = document.getElementById('clChatForm');
     var input = document.getElementById('clChatInput');
     var chips = document.getElementById('clChatChips');
-    var KEY = 'cl-chat-v1', KEY_OPEN = 'cl-chat-open';
+    var KEY = 'cl-chat-v2', KEY_OPEN = 'cl-chat-open';
+    var CONVERSATION_KEY = 'cl-chat-conversation-v1';
     var WELCOME = 'Halo! Saya asisten CINÉLOG. Mau cari rekomendasi atau info film apa hari ini?';
     var history = [], busy = false;
 
     function store(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
     function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+
+    function createConversationId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
+        var bytes = new Uint8Array(16);
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+            window.crypto.getRandomValues(bytes);
+        } else {
+            for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        var hex = Array.prototype.map.call(bytes, function (b) {
+            return ('0' + b.toString(16)).slice(-2);
+        }).join('');
+        return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16)
+            + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+    }
+
+    function isUuid(value) {
+        return typeof value === 'string'
+            && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+    }
+
+    var conversationId = load(CONVERSATION_KEY);
+    if (!isUuid(conversationId)) {
+        conversationId = createConversationId();
+        store(CONVERSATION_KEY, conversationId);
+    }
 
     // ---- format ringan balasan AI (**tebal**, daftar berpoin, paragraf) tanpa innerHTML ----
     function appendText(parent, text) {
@@ -280,7 +311,7 @@
             var res = await fetch(root.dataset.endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': root.dataset.token },
-                body: JSON.stringify({ message: text })
+                body: JSON.stringify({ message: text, conversation_id: conversationId })
             });
             var data = await res.json().catch(function () { return {}; });
             wait.remove();
@@ -298,7 +329,16 @@
 
     toggle.addEventListener('click', function () { setOpen(panel.hidden); });
     document.getElementById('clChatClose').addEventListener('click', function () { setOpen(false); toggle.focus(); });
-    document.getElementById('clChatClear').addEventListener('click', function () { history = []; persist(); restore(); input.focus(); });
+    document.getElementById('clChatClear').addEventListener('click', function () {
+        if (busy) return;
+        // Start a new isolated conversation; old MongoDB messages are intentionally retained.
+        conversationId = createConversationId();
+        store(CONVERSATION_KEY, conversationId);
+        history = [];
+        persist();
+        restore();
+        input.focus();
+    });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); } });
     form.addEventListener('submit', function (e) {
         e.preventDefault();

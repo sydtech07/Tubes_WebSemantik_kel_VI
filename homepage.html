@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="id" data-bs-theme="dark">
+<head prefix="og: https://ogp.me/ns# video: https://ogp.me/ns/video#">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0a0d14">
+    <title>Katalog Film 2026 - CINÉLOG</title>
+    <meta name="description" content="Katalog dan ulasan film rilis Januari-September 2026, ditenagai data semantik (RDF/SPARQL).">
+
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="http://localhost:8000/css/cinelog.css?v=1795608974" rel="stylesheet">
+    <link href="http://localhost:8000/css/cinelog-redesign.css?v=" rel="stylesheet">
+        <style>
+        .cl-suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 1050; margin-top: .25rem; overflow: hidden;
+            background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-radius: .5rem; box-shadow: 0 .75rem 2rem rgba(0,0,0,.45); }
+        .cl-suggest a { display: flex; justify-content: space-between; gap: .75rem; padding: .5rem .85rem; color: var(--bs-body-color); text-decoration: none; }
+        .cl-suggest a small { color: var(--bs-secondary-color); }
+        .cl-suggest a:hover, .cl-suggest a.active { background: var(--bs-tertiary-bg); }
+        .cl-suggest .cl-suggest-all { justify-content: center; border-top: 1px solid var(--bs-border-color); font-size: .85rem; color: var(--bs-secondary-color); }
+        @media (min-width: 768px) { .cl-search { min-width: 22rem; } }
+        .cl-cast-name { display: block; color: inherit; text-decoration: none; }
+        a.cl-cast-name:hover, dd a:hover { text-decoration: underline; }
+    </style>
+    </head>
+<body>
+<nav class="navbar navbar-expand-md navbar-dark cl-navbar sticky-top">
+    <div class="container-fluid cl-nav-container">
+        <a class="navbar-brand cl-brand" href="http://localhost:8000">CINÉLOG</a>
+
+        
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#clNav"
+                aria-controls="clNav" aria-expanded="false" aria-label="Buka menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="clNav">
+            <ul class="navbar-nav me-auto mb-2 mb-md-0">
+                <li class="nav-item">
+                    <a class="nav-link active" href="http://localhost:8000">Katalog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="http://localhost:8000/bioskop">Bioskop</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="http://localhost:8000/sedang-tayang">Sedang Tayang</a>
+                </li>
+            </ul>
+                       <form class="cl-search position-relative" role="search" action="http://localhost:8000/cari" method="get">
+                <div class="input-group">
+                    <input class="form-control" type="search" name="q" value=""
+                           placeholder="Cari film, aktor, sutradara, karakter, genre" aria-label="Cari" autocomplete="off"
+                           data-suggest-url="/api/saran">
+                    <button class="btn" type="submit" aria-label="Cari"><i class="bi bi-search"></i></button>
+                </div>
+                <div id="clSuggest" class="cl-suggest" role="listbox" hidden></div>
+            </form>
+            <div class="d-flex flex-wrap align-items-center gap-2 ms-md-3 py-2 py-md-0">
+                                    <a class="nav-link small cl-sub" href="http://localhost:8000/masuk">Masuk</a>
+                    <a class="btn btn-cl btn-sm" href="http://localhost:8000/daftar">Daftar</a>
+                            </div>
+        </div>
+    </div>
+</nav>
+
+
+    <main>
+
+    <section id="clHero" class="carousel slide carousel-fade cl-carousel" data-bs-ride="carousel" data-bs-interval="6500" aria-label="Film unggulan">
+        <div class="carousel-indicators">
+                            <button type="button" data-bs-target="#clHero" data-bs-slide-to="0"
+                        class="active" aria-label="Film unggulan 1"
+                         aria-current="true" ></button>
+                            <button type="button" data-bs-target="#clHero" data-bs-slide-to="1"
+                        class="" aria-label="Film unggulan 2"
+                        ></button>
+                            <button type="button" data-bs-target="#clHero" data-bs-slide-to="2"
+                        class="" aria-label="Film unggulan 3"
+                        ></button>
+                            <button type="button" data-bs-target="#clHero" data-bs-slide-to="3"
+                        class="" aria-label="Film unggulan 4"
+                        ></button>
+                            <button type="button" data-bs-target="#clHero" data-bs-slide-to="4"
+                        class="" aria-label="Film unggulan 5"
+                        ></button>
+                    </div>
+        <div class="carousel-inner">
+                            <div class="carousel-item active">
+                    <div class="cl-slide">
+                        <img class="cl-slide-bg" src="https://image.tmdb.org/t/p/w1280/yE766yhgg98tKwTKd8CyNvAtmn6.jpg" alt="" >
+                        <div class="container cl-slide-body">
+                            <div class="cl-slide-inner">
+                                <span class="cl-kicker"><i class="bi bi-fire"></i> #1 Terpopuler</span>
+                                <h2 class="cl-slide-title">Heart of the Beast</h2>
+                                <div class="cl-slide-meta">
+                                     <span><i class="bi bi-star-fill"></i> 7.7</span>                                     <span>19 September 2026</span>
+                                     <span>101 menit</span>                                 </div>
+                                                                    <p class="cl-slide-desc">After a harrowing plane crash, Special Forces officer James Belmont and his combat dog, Odin, find themselves stranded deep in the Alaskan wilderness. Together, they are forced into a brutal fight for survival against the elements.</p>
+                                                                <a href="http://localhost:8000/film/heart-of-the-beast-2026-1263337" class="btn btn-cl">Lihat detail <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                            <div class="carousel-item ">
+                    <div class="cl-slide">
+                        <img class="cl-slide-bg" src="https://image.tmdb.org/t/p/w1280/sdkZMG32J5aG0us2zoLbnD7Kd26.jpg" alt=""  loading="lazy" >
+                        <div class="container cl-slide-body">
+                            <div class="cl-slide-inner">
+                                <span class="cl-kicker"><i class="bi bi-fire"></i> #2 Terpopuler</span>
+                                <h2 class="cl-slide-title">The Odyssey</h2>
+                                <div class="cl-slide-meta">
+                                     <span><i class="bi bi-star-fill"></i> 8.0</span>                                     <span>15 Juli 2026</span>
+                                     <span>173 menit</span>                                 </div>
+                                                                    <p class="cl-slide-desc">Odysseus, raja legendaris Yunani dari Ithaca, memulai perjalanan panjang dan berbahaya untuk pulang setelah Perang Troya, yang mengisahkan perjumpaannya dengan makhluk-makhluk mitologis seperti Cyclops Polyphemus, para Siren, dan penyihir-dewi Circe.</p>
+                                                                <a href="http://localhost:8000/film/the-odyssey-2026-1368337" class="btn btn-cl">Lihat detail <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                            <div class="carousel-item ">
+                    <div class="cl-slide">
+                        <img class="cl-slide-bg" src="https://image.tmdb.org/t/p/w1280/8R79AZjX1Bt4219Ub3CrRMsPQsW.jpg" alt=""  loading="lazy" >
+                        <div class="container cl-slide-body">
+                            <div class="cl-slide-inner">
+                                <span class="cl-kicker"><i class="bi bi-fire"></i> #3 Terpopuler</span>
+                                <h2 class="cl-slide-title">Resident Evil</h2>
+                                <div class="cl-slide-meta">
+                                     <span><i class="bi bi-star-fill"></i> 7.5</span>                                     <span>16 September 2026</span>
+                                     <span>94 menit</span>                                 </div>
+                                                                    <p class="cl-slide-desc">Kurir medis Bryan tanpa sadar mendapati dirinya berjuang demi kelangsungan hidup, saat suatu malam yang menentukan dan mengerikan runtuh menjadi kekacauan di sekelilingnya.</p>
+                                                                <a href="http://localhost:8000/film/resident-evil-2026-1423191" class="btn btn-cl">Lihat detail <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                            <div class="carousel-item ">
+                    <div class="cl-slide">
+                        <img class="cl-slide-bg" src="https://image.tmdb.org/t/p/w1280/smZ8BT4Vzw4iCEppTLCnN8jNYtn.jpg" alt=""  loading="lazy" >
+                        <div class="container cl-slide-body">
+                            <div class="cl-slide-inner">
+                                <span class="cl-kicker"><i class="bi bi-fire"></i> #4 Terpopuler</span>
+                                <h2 class="cl-slide-title">Other Mommy</h2>
+                                <div class="cl-slide-meta">
+                                     <span><i class="bi bi-star-fill"></i> 6.4</span>                                     <span>07 Oktober 2026</span>
+                                     <span>93 menit</span>                                 </div>
+                                                                    <p class="cl-slide-desc">Young Bela forms a relationship with a sinister entity in her home that looks uncannily like her own mother, drawing her into a terrifying and increasingly dark world.</p>
+                                                                <a href="http://localhost:8000/film/other-mommy-2026-1400837" class="btn btn-cl">Lihat detail <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                            <div class="carousel-item ">
+                    <div class="cl-slide">
+                        <img class="cl-slide-bg" src="https://image.tmdb.org/t/p/w1280/subj7knTn4DeS6KS7qI66EQKe9i.jpg" alt=""  loading="lazy" >
+                        <div class="container cl-slide-body">
+                            <div class="cl-slide-inner">
+                                <span class="cl-kicker"><i class="bi bi-fire"></i> #5 Terpopuler</span>
+                                <h2 class="cl-slide-title">Spider-Man: Brand New Day</h2>
+                                <div class="cl-slide-meta">
+                                     <span><i class="bi bi-star-fill"></i> 8.5</span>                                     <span>29 Juli 2026</span>
+                                     <span>145 menit</span>                                 </div>
+                                                                    <p class="cl-slide-desc">Empat tahun setelah peristiwa Spider-Man: No Way Home, Peter Parker sudah tidak ada lagi dan Spider-Man kini berada di puncak kemampuannya dalam menjaga Kota New York tetap aman. Semuanya berjalan dengan baik hingga serangkaian kejahatan yang tidak biasa menyeret Spider-Man ke dalam jaring misteri yang lebih besar dari apa pun yang pernah ia hadapi sebelumnya. Untuk menghadapi apa yang akan datang, Spider-Man tidak hanya harus berada dalam kondisi fisik dan mental terbaiknya, tetapi juga harus siap menghadapi konsekuensi dari masa lalunya!</p>
+                                                                <a href="http://localhost:8000/film/spider-man-brand-new-day-2026-969681" class="btn btn-cl">Lihat detail <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+    </section>
+
+<div class="container py-4">
+    
+    
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-3">
+        <div>
+            <h1 class="cl-section-title">
+                                    Jelajahi film 2026
+                            </h1>
+            <div class="text-muted small mt-2">500 film</div>
+        </div>
+
+        <form method="get" action="http://localhost:8000" class="d-flex align-items-center gap-2">
+                                    <label for="urutan" class="small text-muted mb-0"><i class="bi bi-sort-down"></i> Urutkan</label>
+            <select id="urutan" name="sort" class="form-select form-select-sm w-auto cl-select" onchange="this.form.submit()">
+                                    <option value="populer" selected>Terpopuler</option>
+                                    <option value="terbaru" >Terbaru</option>
+                                    <option value="skor" >Skor TMDB</option>
+                                    <option value="judul" >Judul A-Z</option>
+                            </select>
+        </form>
+    </div>
+
+    <form class="cl-genre-filter mb-3" method="get" action="http://localhost:8000">
+                <input type="hidden" name="sort" value="populer">
+        <div class="cl-genre-field">
+            <label class="form-label" for="genre-first"><i class="bi bi-funnel"></i> Genre</label>
+            <select class="form-select" name="genre[]" id="genre-first">
+                <option value="">Semua genre</option>
+                <option value="28" >Action (103 film)</option><option value="12" >Adventure (37 film)</option><option value="16" >Animation (34 film)</option><option value="35" >Comedy (164 film)</option><option value="80" >Crime (71 film)</option><option value="99" >Documentary (40 film)</option><option value="18" >Drama (189 film)</option><option value="10751" >Family (28 film)</option><option value="14" >Fantasy (35 film)</option><option value="36" >History (24 film)</option><option value="27" >Horror (70 film)</option><option value="10402" >Music (17 film)</option><option value="9648" >Mystery (30 film)</option><option value="10749" >Romance (62 film)</option><option value="878" >Science Fiction (37 film)</option><option value="10770" >TV Movie (12 film)</option><option value="53" >Thriller (144 film)</option><option value="10752" >War (14 film)</option><option value="37" >Western (2 film)</option>            </select>
+        </div>
+        <div class="cl-genre-field">
+            <label class="form-label" for="genre-second">Gabungkan dengan <span class="cl-sub">(opsional)</span></label>
+            <select class="form-select" name="genre[]" id="genre-second">
+                <option value="">Tanpa genre tambahan</option>
+                <option value="28" >Action (103 film)</option><option value="12" >Adventure (37 film)</option><option value="16" >Animation (34 film)</option><option value="35" >Comedy (164 film)</option><option value="80" >Crime (71 film)</option><option value="99" >Documentary (40 film)</option><option value="18" >Drama (189 film)</option><option value="10751" >Family (28 film)</option><option value="14" >Fantasy (35 film)</option><option value="36" >History (24 film)</option><option value="27" >Horror (70 film)</option><option value="10402" >Music (17 film)</option><option value="9648" >Mystery (30 film)</option><option value="10749" >Romance (62 film)</option><option value="878" >Science Fiction (37 film)</option><option value="10770" >TV Movie (12 film)</option><option value="53" >Thriller (144 film)</option><option value="10752" >War (14 film)</option><option value="37" >Western (2 film)</option>            </select>
+        </div>
+        <div class="cl-genre-actions">
+            <button class="btn btn-cl" type="submit">Terapkan filter</button>
+                    </div>
+    </form>
+    <p class="cl-sub small mb-4">Pilih hingga dua genre. Film harus memiliki kedua genre yang dipilih. Angka pada pilihan menunjukkan jumlah film per genre di katalog.</p>
+    
+    
+    
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 row-cols-xl-6 g-3 g-md-4">
+                                <div class="col cl-col" style="--i: 0">
+                <a href="http://localhost:8000/film/heart-of-the-beast-2026-1263337" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/6sYemVUn79UPKz1ZsSG6kPU4RVy.jpg" alt="Poster Heart of the Beast" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 77; --c: #2ecc71">
+                                <span>7.7</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Heart of the Beast</div>
+                        <div class="cl-meta">19 Sep 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 1">
+                <a href="http://localhost:8000/film/the-odyssey-2026-1368337" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg" alt="Poster The Odyssey" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 80; --c: #2ecc71">
+                                <span>8.0</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">The Odyssey</div>
+                        <div class="cl-meta">15 Jul 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 2">
+                <a href="http://localhost:8000/film/resident-evil-2026-1423191" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/gAgWJhUSQWCgtKR8170nMkYlBda.jpg" alt="Poster Resident Evil" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 75; --c: #2ecc71">
+                                <span>7.5</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Resident Evil</div>
+                        <div class="cl-meta">16 Sep 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 3">
+                <a href="http://localhost:8000/film/other-mommy-2026-1400837" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/fGRNCssTRrhYZxNzykGGCoMsAVq.jpg" alt="Poster Other Mommy" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 64; --c: #ffc83d">
+                                <span>6.4</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Other Mommy</div>
+                        <div class="cl-meta">07 Okt 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 4">
+                <a href="http://localhost:8000/film/spider-man-brand-new-day-2026-969681" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg" alt="Poster Spider-Man: Brand New Day" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 85; --c: #2ecc71">
+                                <span>8.5</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Spider-Man: Brand New Day</div>
+                        <div class="cl-meta">29 Jul 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 5">
+                <a href="http://localhost:8000/film/hope-2026-1058424" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/6VY1ZKgpsc8CfGsQcCGiYEgHdH0.jpg" alt="Poster Hope" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 68; --c: #ffc83d">
+                                <span>6.8</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Hope</div>
+                        <div class="cl-meta">15 Jul 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 6">
+                <a href="http://localhost:8000/film/a-story-of-derry-2026-1813355" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/4PtzGcegF5Po1NmDAW9IklyvAUh.jpg" alt="Poster A Story of Derry" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 67; --c: #ffc83d">
+                                <span>6.7</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">A Story of Derry</div>
+                        <div class="cl-meta">31 Okt 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 7">
+                <a href="http://localhost:8000/film/never-surrender-2026-1616687" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/hKROmLddpzpjkxKKVFYFRAOXX1b.jpg" alt="Poster Never Surrender" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 71; --c: #2ecc71">
+                                <span>7.1</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Never Surrender</div>
+                        <div class="cl-meta">11 Nov 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 8">
+                <a href="http://localhost:8000/film/apocalypse-z-new-world-2026-1507696" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/wXln4DUrwcyjcFPwgQxFPYTlG1Z.jpg" alt="Poster Apocalypse Z: New World" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 62; --c: #ffc83d">
+                                <span>6.2</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Apocalypse Z: New World</div>
+                        <div class="cl-meta">09 Okt 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 9">
+                <a href="http://localhost:8000/film/beware-boiuna-2026-1244523" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/7mI13sTZcuwWEIUK9fckAb8Zmba.jpg" alt="Poster Beware Boiúna" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 60; --c: #ffc83d">
+                                <span>6.0</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Beware Boiúna</div>
+                        <div class="cl-meta">01 Okt 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 10">
+                <a href="http://localhost:8000/film/the-mongoose-2026-1294189" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/eSS5mvSG84UUuvtbHel5Yu3Wik4.jpg" alt="Poster The Mongoose" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 63; --c: #ffc83d">
+                                <span>6.3</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">The Mongoose</div>
+                        <div class="cl-meta">29 Okt 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 11">
+                <a href="http://localhost:8000/film/godzilla-minus-zero-2026-1381071" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/hSmIJluOJmTWvJs4d7kHRxjc8s8.jpg" alt="Poster Godzilla Minus Zero" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 77; --c: #2ecc71">
+                                <span>7.7</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Godzilla Minus Zero</div>
+                        <div class="cl-meta">03 Nov 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 0">
+                <a href="http://localhost:8000/film/ghost-soldier-2026-1562642" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/8Y4oJ5iUs3hgPcDB3SIEmsNYjZk.jpg" alt="Poster Ghost Soldier" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 90; --c: #2ecc71">
+                                <span>9.0</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Ghost Soldier</div>
+                        <div class="cl-meta">06 Nov 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 1">
+                <a href="http://localhost:8000/film/ebenezer-2026-1567605" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/6H2N59jJW1hZEzn2ZdrMvJw5vNI.jpg" alt="Poster Ebenezer" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 76; --c: #2ecc71">
+                                <span>7.6</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Ebenezer</div>
+                        <div class="cl-meta">11 Nov 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 2">
+                <a href="http://localhost:8000/film/la-bola-negra-2026-1422041" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/7HwFQTMghL6HOvzEnXYUvyuZXeh.jpg" alt="Poster La Bola Negra" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 80; --c: #2ecc71">
+                                <span>8.0</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">La Bola Negra</div>
+                        <div class="cl-meta">25 Sep 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 3">
+                <a href="http://localhost:8000/film/ramayana-rise-of-a-legend-2026-656908" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/vBQ7wks68OhJKlb3RnXSl2yXBXK.jpg" alt="Poster Ramayana: Rise of a Legend" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 75; --c: #2ecc71">
+                                <span>7.5</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Ramayana: Rise of a Legend</div>
+                        <div class="cl-meta">05 Nov 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 4">
+                <a href="http://localhost:8000/film/fall-2-deadpoint-2026-1101412" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/fgSm5ylwiXbIHn8UbUXDjk9RRu4.jpg" alt="Poster Fall 2: Deadpoint" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 72; --c: #2ecc71">
+                                <span>7.2</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Fall 2: Deadpoint</div>
+                        <div class="cl-meta">01 Sep 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 5">
+                <a href="http://localhost:8000/film/verity-2026-1283515" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/rmaNMA1seHqpjtnYKzyynFAr1g8.jpg" alt="Poster Verity" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 70; --c: #ffc83d">
+                                <span>7.0</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Verity</div>
+                        <div class="cl-meta">30 Sep 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 6">
+                <a href="http://localhost:8000/film/heartland-2026-1543469" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/zhxlzxBlO1sWB1rPn7RmAoeQ2na.jpg" alt="Poster Heartland" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 66; --c: #ffc83d">
+                                <span>6.6</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Heartland</div>
+                        <div class="cl-meta">13 Nov 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 7">
+                <a href="http://localhost:8000/film/the-fix-2026-1228834" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/jlP8XDjZN89GrpM3je5Uf8Grqx8.jpg" alt="Poster The Fix" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 58; --c: #ffc83d">
+                                <span>5.8</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">The Fix</div>
+                        <div class="cl-meta">10 Sep 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 8">
+                <a href="http://localhost:8000/film/buddy-2026-1514026" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/1BdZbNvl1SfrrX8J9X5tQzN6Ivu.jpg" alt="Poster Buddy" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 68; --c: #ffc83d">
+                                <span>6.8</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Buddy</div>
+                        <div class="cl-meta">27 Agt 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 9">
+                <a href="http://localhost:8000/film/drive-the-pretenders-2026-1596275" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/s9syckECnUYhKePQ1A0DC0mFVZ9.jpg" alt="Poster Drive - The Pretenders" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 76; --c: #2ecc71">
+                                <span>7.6</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">Drive - The Pretenders</div>
+                        <div class="cl-meta">27 Okt 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 10">
+                <a href="http://localhost:8000/film/the-beast-2026-1185344" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/ocg5JfJP19fodcv5uQUApkmZMdI.jpg" alt="Poster The Beast" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 53; --c: #ffc83d">
+                                <span>5.3</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">The Beast</div>
+                        <div class="cl-meta">08 Okt 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+                                <div class="col cl-col" style="--i: 11">
+                <a href="http://localhost:8000/film/the-hunger-games-sunrise-on-the-reaping-2026-1300968" class="cl-card">
+                    <div class="cl-poster-wrap">
+                        <div class="cl-poster">
+                                                            <img src="https://image.tmdb.org/t/p/w500/ffJaYMtB6v1TrvkyhCOqwqCKm0o.jpg" alt="Poster The Hunger Games: Sunrise on the Reaping" loading="lazy">
+                                                        <div class="cl-overlay"><span><i class="bi bi-play-circle-fill"></i> Lihat detail</span></div>
+                        </div>
+                                                    <div class="cl-ring" title="Skor TMDB" style="--p: 87; --c: #2ecc71">
+                                <span>8.7</span>
+                            </div>
+                                            </div>
+                    <div class="cl-card-body">
+                        <div class="cl-title">The Hunger Games: Sunrise on the Reaping</div>
+                        <div class="cl-meta">18 Nov 2026</div>
+                        <div class="cl-meta">
+                                                            belum ada ulasan
+                                                    </div>
+                    </div>
+                </a>
+            </div>
+            </div>
+
+    <div class="d-flex justify-content-center mt-5"><nav class="d-flex justify-items-center justify-content-between">
+        <div class="d-flex justify-content-between flex-fill d-sm-none">
+            <ul class="pagination">
+                
+                                    <li class="page-item disabled" aria-disabled="true">
+                        <span class="page-link">&laquo; Previous</span>
+                    </li>
+                
+                
+                                    <li class="page-item">
+                        <a class="page-link" href="http://localhost:8000?page=2" rel="next">Next &raquo;</a>
+                    </li>
+                            </ul>
+        </div>
+
+        <div class="d-none flex-sm-fill d-sm-flex align-items-sm-center justify-content-sm-between">
+            <div class="small text-muted">
+                Showing
+                <span class="fw-semibold">1</span>
+                to
+                <span class="fw-semibold">24</span>
+                of
+                <span class="fw-semibold">500</span>
+                results
+            </div>
+
+            <div>
+                <ul class="pagination">
+                    
+                                            <li class="page-item disabled" aria-disabled="true" aria-label="&laquo; Previous">
+                            <span class="page-link" aria-hidden="true">&lsaquo;</span>
+                        </li>
+                    
+                    
+                                            
+                        
+                        
+                                                                                                                        <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://localhost:8000?page=2">2</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://localhost:8000?page=3">3</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://localhost:8000?page=4">4</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://localhost:8000?page=5">5</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://localhost:8000?page=6">6</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://localhost:8000?page=7">7</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://localhost:8000?page=8">8</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://localhost:8000?page=9">9</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://localhost:8000?page=10">10</a></li>
+                                                                                                                                
+                                                    <li class="page-item disabled" aria-disabled="true"><span class="page-link">...</span></li>
+                        
+                        
+                                                                    
+                        
+                        
+                                                                                                                        <li class="page-item"><a class="page-link" href="http://localhost:8000?page=20">20</a></li>
+                                                                                                                                <li class="page-item"><a class="page-link" href="http://localhost:8000?page=21">21</a></li>
+                                                                                                        
+                    
+                                            <li class="page-item">
+                            <a class="page-link" href="http://localhost:8000?page=2" rel="next" aria-label="Next &raquo;">&rsaquo;</a>
+                        </li>
+                                    </ul>
+            </div>
+        </div>
+    </nav>
+</div>
+</div>
+</main>
+
+<footer class="cl-footer">
+    <div class="container cl-footer-inner">
+        <strong>CINÉLOG</strong>
+        <p class="small">Katalog dan ulasan film rilis 2026. Data film dari TMDB, dikelola sebagai data semantik (RDF/SPARQL).</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+<script>
+(function () {
+    var input = document.querySelector('input[data-suggest-url]');
+    var box = document.getElementById('clSuggest');
+    if (!input || !box) return;
+    var timer = null, ctrl = null, active = -1;
+    var LABEL = { film: 'Film', orang: 'Orang', genre: 'Genre' };
+
+    function close() { box.hidden = true; box.textContent = ''; active = -1; }
+    function render(items) {
+        box.textContent = '';
+        if (!items.length) { close(); return; }
+        items.forEach(function (it) {
+            var a = document.createElement('a');
+            a.href = it.url; a.setAttribute('role', 'option');
+            var s = document.createElement('span'); s.textContent = it.label;
+            var k = document.createElement('small'); k.textContent = LABEL[it.kind] || it.kind;
+            a.appendChild(s); a.appendChild(k); box.appendChild(a);
+        });
+        var all = document.createElement('a');
+        all.href = input.form.action + '?q=' + encodeURIComponent(input.value.trim());
+        all.className = 'cl-suggest-all'; all.textContent = 'Lihat semua hasil untuk "' + input.value.trim() + '"';
+        box.appendChild(all);
+        box.hidden = false; active = -1;
+    }
+    function fetchSuggest() {
+        var q = input.value.trim();
+        if (q.length < 2) { close(); return; }
+        if (ctrl) ctrl.abort();
+        ctrl = new AbortController();
+        fetch(input.dataset.suggestUrl + '?q=' + encodeURIComponent(q), { signal: ctrl.signal, headers: { Accept: 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(render)
+            .catch(function () {});
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(fetchSuggest, 200); });
+    input.addEventListener('keydown', function (e) {
+        var links = box.querySelectorAll('a');
+        if (e.key === 'Escape') { close(); return; }
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && links.length && !box.hidden) {
+            e.preventDefault();
+            active = (active + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+            links.forEach(function (l, i) { l.classList.toggle('active', i === active); });
+        } else if (e.key === 'Enter' && active >= 0 && links[active]) {
+            e.preventDefault(); window.location = links[active].href;
+        }
+    });
+    document.addEventListener('click', function (e) { if (!input.form.contains(e.target)) close(); });
+    // Pintasan: tekan "/" untuk langsung mengetik di pencarian (diabaikan saat sedang mengetik di kolom lain)
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+        var t = e.target, tag = t && t.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+        e.preventDefault(); input.focus(); input.select();
+    });
+})();
+</script>
+<!-- Widget Chatbot CINÉLOG (gaya: public/css/cinelog.css, bagian .cl-chat) -->
+<div id="clChat" class="cl-chat" data-endpoint="/chatbot/send" data-token="Wj0FtKHnWWLyEQ4Hy4TXoUvpMMvybvhnc6aQ7Ar4">
+    <button id="clChatToggle" class="cl-chat-fab" type="button" aria-expanded="false" aria-controls="clChatPanel">
+        <i class="bi bi-chat-dots-fill" aria-hidden="true"></i><span>Tanya CINÉLOG</span>
+    </button>
+
+    <section id="clChatPanel" class="cl-chat-panel" role="dialog" aria-label="Asisten film CINÉLOG" hidden>
+        <header class="cl-chat-head">
+            <span class="cl-chat-avatar" aria-hidden="true"><i class="bi bi-film"></i></span>
+            <div class="cl-chat-title">
+                <strong>CINÉLOG Bot</strong>
+                <small>Asisten film &middot; dibantu AI</small>
+            </div>
+            <button type="button" class="cl-chat-icon" id="clChatClear" title="Mulai percakapan baru" aria-label="Mulai percakapan baru"><i class="bi bi-arrow-counterclockwise"></i></button>
+            <button type="button" class="cl-chat-icon" id="clChatClose" aria-label="Tutup chat"><i class="bi bi-x-lg"></i></button>
+        </header>
+
+        <div id="clChatLog" class="cl-chat-log" aria-live="polite"></div>
+
+        <div class="cl-chat-chips" id="clChatChips">
+            <button type="button" class="cl-chat-chip" data-q="Rekomendasikan film action terbaik tahun 2026">Film action</button>
+            <button type="button" class="cl-chat-chip" data-q="Film horor apa yang seru ditonton?">Film horor</button>
+            <button type="button" class="cl-chat-chip" data-q="Rekomendasi film keluarga untuk akhir pekan">Film keluarga</button>
+            <a class="cl-chat-chip is-link" href="http://localhost:8000/bioskop"><i class="bi bi-geo-alt-fill"></i> Bioskop di Sumut</a>
+        </div>
+
+        <form id="clChatForm" class="cl-chat-form" autocomplete="off">
+            <input id="clChatInput" type="text" maxlength="1000" placeholder="Tanya soal film atau minta rekomendasi" aria-label="Pesan untuk chatbot">
+            <button type="submit" class="cl-chat-send" aria-label="Kirim pesan"><i class="bi bi-send-fill"></i></button>
+        </form>
+        <p class="cl-chat-note">Jawaban AI bisa keliru. Cek detail film di katalog.</p>
+    </section>
+</div>
+
+<script>
+(function () {
+    var root = document.getElementById('clChat');
+    if (!root) return;
+    var panel = document.getElementById('clChatPanel');
+    var toggle = document.getElementById('clChatToggle');
+    var log = document.getElementById('clChatLog');
+    var form = document.getElementById('clChatForm');
+    var input = document.getElementById('clChatInput');
+    var chips = document.getElementById('clChatChips');
+    var KEY = 'cl-chat-v1', KEY_OPEN = 'cl-chat-open';
+    var WELCOME = 'Halo! Saya asisten CINÉLOG. Mau cari rekomendasi atau info film apa hari ini?';
+    var history = [], busy = false;
+
+    function store(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+    function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+
+    // ---- format ringan balasan AI (**tebal**, daftar berpoin, paragraf) tanpa innerHTML ----
+    function appendText(parent, text) {
+        text = text.replace(/https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/film\/[A-Za-z0-9_-]+)/gi, '$1');
+        text.split(/(\/film\/[A-Za-z0-9_-]+)/g).forEach(function (part) {
+            if (/^\/film\/[A-Za-z0-9_-]+$/.test(part)) {
+                var a = document.createElement('a');
+                a.href = part;
+                a.textContent = part;
+                parent.appendChild(a);
+            } else if (part) {
+                parent.appendChild(document.createTextNode(part.replace(/\*/g, '')));
+            }
+        });
+    }
+    function inline(parent, text) {
+        text.split(/(\*\*[^*]+\*\*)/g).forEach(function (part) {
+            if (/^\*\*[^*]+\*\*$/.test(part)) {
+                var b = document.createElement('strong'); b.textContent = part.slice(2, -2); parent.appendChild(b);
+            } else if (part) {
+                appendText(parent, part);
+            }
+        });
+    }
+    function format(box, text) {
+        var ul = null, p = null;
+        text.split(/\r?\n/).forEach(function (line) {
+            var li = line.match(/^\s*[*\-•]\s+(.*)$/);
+            if (li) {
+                p = null;
+                if (!ul) { ul = document.createElement('ul'); box.appendChild(ul); }
+                var item = document.createElement('li'); inline(item, li[1]); ul.appendChild(item);
+            } else if (line.trim() === '') {
+                ul = null; p = null;
+            } else {
+                ul = null;
+                if (!p) { p = document.createElement('p'); box.appendChild(p); } else { p.appendChild(document.createElement('br')); }
+                inline(p, line.trim());
+            }
+        });
+    }
+
+    function bubble(role, text) {
+        var d = document.createElement('div');
+        d.className = 'cl-chat-msg is-' + role;
+        if (role === 'bot') format(d, text); else d.textContent = text;
+        log.appendChild(d);
+        log.scrollTop = log.scrollHeight;
+        return d;
+    }
+    function typing() {
+        var d = document.createElement('div');
+        d.className = 'cl-chat-msg is-bot is-typing';
+        d.setAttribute('aria-label', 'Bot sedang mengetik');
+        d.innerHTML = '<span></span><span></span><span></span>';
+        log.appendChild(d); log.scrollTop = log.scrollHeight;
+        return d;
+    }
+    function persist() { store(KEY, JSON.stringify(history.slice(-40))); }
+
+    function restore() {
+        log.textContent = '';
+        try { history = JSON.parse(load(KEY) || '[]') || []; } catch (e) { history = []; }
+        if (!history.length) { bubble('bot', WELCOME); chips.hidden = false; return; }
+        history.forEach(function (m) { bubble(m.role, m.text); });
+        chips.hidden = true;
+    }
+
+    function setOpen(open) {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        root.classList.toggle('is-open', open);
+        store(KEY_OPEN, open ? '1' : '0');
+        if (open) { log.scrollTop = log.scrollHeight; setTimeout(function () { input.focus(); }, 50); }
+    }
+
+    async function send(text) {
+        if (busy || !text) return;
+        busy = true; input.disabled = true; chips.hidden = true;
+        bubble('user', text); history.push({ role: 'user', text: text }); persist();
+        var wait = typing();
+        try {
+            var res = await fetch(root.dataset.endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': root.dataset.token },
+                body: JSON.stringify({ message: text })
+            });
+            var data = await res.json().catch(function () { return {}; });
+            wait.remove();
+            if (res.status === 429) throw new Error('Terlalu banyak pesan dalam waktu singkat. Tunggu sebentar lalu coba lagi.');
+            if (!res.ok || typeof data.reply !== 'string') throw new Error('Terjadi kesalahan pada server. Coba lagi nanti.');
+            bubble('bot', data.reply); history.push({ role: 'bot', text: data.reply }); persist();
+        } catch (err) {
+            wait.remove();
+            var msg = err && err.message && err.message.indexOf('Failed to fetch') === -1 ? err.message : 'Tidak dapat terhubung ke server.';
+            bubble('error', msg);
+        } finally {
+            busy = false; input.disabled = false; input.focus();
+        }
+    }
+
+    toggle.addEventListener('click', function () { setOpen(panel.hidden); });
+    document.getElementById('clChatClose').addEventListener('click', function () { setOpen(false); toggle.focus(); });
+    document.getElementById('clChatClear').addEventListener('click', function () { history = []; persist(); restore(); input.focus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); } });
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        send(text);
+    });
+    chips.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-q]');
+        if (b) send(b.dataset.q);
+    });
+
+    restore();
+    if (load(KEY_OPEN) === '1') setOpen(true);
+})();
+</script>
+<script>
+document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+        if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+    });
+});
+</script>
+</body>
+</html>

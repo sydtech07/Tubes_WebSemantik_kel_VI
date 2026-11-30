@@ -2,7 +2,7 @@
 
 Yang dilakukan:
   1. Mengunduh halaman /film/{slug} dari aplikasi Laravel.
-  2. Mengurai RDFa-nya dengan rdflib (parser RDFa 1.1), seperti yang dilakukan mesin pencari/validator.
+  2. Mengurai RDFa-nya menggunakan pyRdfa3 dan menghasilkan rdflib.Graph.
   3. Untuk tiap triple yang subjeknya resource CINÉLOG, bertanya ke Fuseki (ASK) apakah triple yang sama
      memang ada di triple store. Triple yang tidak ada ditandai (mis. aggregateRating, yang berasal dari MariaDB).
   4. Menampilkan triple Open Graph (subjek = URL halaman).
@@ -20,7 +20,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from rdflib import BNode, Graph, URIRef
+from rdflib import BNode
+from pyRdfa import pyRdfa
 
 OGP = "https://ogp.me/ns#"
 OGP_VIDEO = "https://ogp.me/ns/video#"
@@ -58,10 +59,11 @@ def main() -> int:
     args = ap.parse_args()
 
     page_url = f"{args.app.rstrip('/')}/film/{args.slug}"
-    html = fetch(page_url)
 
-    g = Graph()
-    g.parse(data=html, format="rdfa", publicID=f"{args.base}film/{args.slug}")
+    # Ekstraksi RDFa menggunakan parser pyRdfa3
+    processor = pyRdfa()
+    g = processor.graph_from_source(page_url)
+
     resource_prefix = f"{args.base}resource/"
 
     rows, ogp = [], []

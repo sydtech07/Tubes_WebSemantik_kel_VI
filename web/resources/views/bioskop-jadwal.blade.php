@@ -31,7 +31,7 @@
                         <td>{{ $schedule['auditorium'] ?? '—' }}</td>
                         <td>{{ $schedule['format'] ?? '—' }}@if (!empty($schedule['subtitle'])) · {{ $schedule['subtitle'] }}@endif</td>
                         <td>{{ isset($schedule['price']) ? number_format((float) $schedule['price'], 0, ',', '.') . ' ' . ($schedule['currency'] ?? '') : '—' }}</td>
-                        <td><a class="btn btn-cl btn-sm" href="{{ route('bookings.create', ['screening_iri' => $schedule['event'], 'movie_slug' => $slug, 'cinema_id' => $cinema['id'], 'show_start' => $schedule['start'], 'price' => (int) ($schedule['price'] ?? 0)]) }}">Pilih kursi</a></td>
+                        <td><a class="btn btn-cl btn-sm" href="{{ route('bookings.create', ['screening_iri' => $schedule['event']]) }}">Pilih kursi</a></td>
                     </tr>
                 @endforeach
                 </tbody>

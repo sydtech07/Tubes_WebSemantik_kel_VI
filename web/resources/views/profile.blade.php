@@ -20,35 +20,123 @@
     <h2 class="cl-section-title mb-4">Film yang saya booking</h2>
 
     @forelse ($bookings as $booking)
+        @php
+            $details = $booking->screening_details ?? [];
+            $movieTitle = $details['movieTitle'] ?? str_replace('-', ' ', ucfirst($booking->movie_slug));
+            $cinemaName = $details['cinemaName'] ?? $booking->cinema_id;
+            $city = $details['city'] ?? '';
+            $address = $details['address'] ?? '';
+            $region = $details['region'] ?? '';
+            $auditorium = $details['auditorium'] ?? 'Belum tersedia';
+            $format = $details['format'] ?? '';
+            $subtitle = $details['subtitle'] ?? '';
+            $unitPrice = (int) ($details['ticketPrice'] ?? 0);
+            $isHoldExpired = $booking->status === 'pending'
+                && $booking->hold_expires_at !== null
+                && $booking->hold_expires_at->lte(now());
+            $statusLabel = match ($booking->status) {
+                'paid' => 'Sudah dibayar',
+                'completed' => 'Selesai',
+                'failed' => match ($booking->status_reason) {
+                    'payment_denied' => 'Pembayaran ditolak',
+                    'payment_cancelled' => 'Pembayaran dibatalkan',
+                    'payment_expired' => 'Pembayaran kedaluwarsa',
+                    'hold_expired_no_transaction' => 'Reservasi kedaluwarsa',
+                    default => 'Gagal',
+                },
+                'pending' => $isHoldExpired ? 'Menunggu verifikasi' : 'Menunggu pembayaran',
+                default => ucfirst($booking->status),
+            };
+            $statusClass = match ($booking->status) {
+                'paid', 'completed' => 'text-bg-success',
+                'failed' => 'text-bg-danger',
+                default => 'text-bg-warning',
+            };
+        @endphp
         <article class="cl-panel mb-3">
-            <div class="d-flex justify-content-between align-items-center gap-3">
-                <div>
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div class="flex-grow-1" style="min-width: 240px;">
                     <a class="h5 text-decoration-none"
                        href="{{ route('film.show', $booking->movie_slug) }}">
-                        {{ str_replace('-', ' ', ucfirst($booking->movie_slug)) }}
+                        {{ $movieTitle }}
                     </a>
-
-                    <small class="d-block cl-sub mt-1">
-                        {{ $booking->show_start?->format('d M Y, H:i') }}
-                        · Kursi {{ $booking->seats->pluck('seat_code')->join(', ') }}
-                    </small>
+                    <div class="cl-sub small mt-1">
+                        Booking #{{ $booking->id }}
+                        @if ($booking->midtrans_order_id)
+                            · Referensi {{ $booking->midtrans_order_id }}
+                        @endif
+                    </div>
                 </div>
-
                 <div class="text-end">
-                    <span class="cl-chip text-uppercase">
-                        {{ $booking->status }}
-                    </span>
-
+                    <span class="badge {{ $statusClass }}">{{ $statusLabel }}</span>
                     <a class="btn btn-ghost btn-sm d-block mt-2"
                        href="{{ route('bookings.show', $booking) }}">
                         Detail booking
                     </a>
                 </div>
             </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-12 col-lg-7">
+                    <div class="fw-semibold"><i class="bi bi-building me-1"></i>{{ $cinemaName }}</div>
+                    <div class="cl-sub small">
+                        @if ($city){{ $city }}@endif
+                        @if ($region) · {{ $region }}@endif
+                        @if ($address)<br>{{ $address }}@endif
+                    </div>
+                    <div class="mt-2">
+                        <span class="me-3"><i class="bi bi-door-open me-1"></i>{{ $auditorium }}</span>
+                        @if ($format)<span class="cl-chip me-1">{{ $format }}</span>@endif
+                        @if ($subtitle)<span class="cl-chip">Subtitle: {{ strtoupper($subtitle) }}</span>@endif
+                    </div>
+                    <div class="cl-sub small mt-2">
+                        <i class="bi bi-calendar-event me-1"></i>
+                        {{ $booking->show_start?->timezone('Asia/Jakarta')->translatedFormat('l, d F Y') }}
+                        · {{ $booking->show_start?->timezone('Asia/Jakarta')->format('H:i') }} WIB
+                        @if ($booking->show_end)
+                            – {{ $booking->show_end->timezone('Asia/Jakarta')->format('H:i') }} WIB
+                        @endif
+                    </div>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <div class="cl-sub small mb-1">Kursi</div>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        @forelse ($booking->seats as $seat)
+                            <span class="cl-chip">{{ $seat->seat_code }}</span>
+                        @empty
+                            <span class="cl-sub">Detail kursi tidak tersedia</span>
+                        @endforelse
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>{{ $booking->seat_count }} tiket × Rp {{ number_format($unitPrice, 0, ',', '.') }}</span>
+                        <span>Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</span>
+                    </div>
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-between fw-semibold">
+                        <span>Total</span>
+                        <span>Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</span>
+                    </div>
+                    @if ($booking->paid_at)
+                        <div class="cl-sub small mt-2">Dibayar {{ $booking->paid_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</div>
+                    @elseif ($booking->status === 'pending' && $booking->hold_expires_at)
+                        <div class="cl-sub small mt-2">Batas tahan {{ $booking->hold_expires_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</div>
+                    @endif
+                </div>
+            </div>
+
+            @if ($booking->status === 'pending' && $isHoldExpired)
+                <div class="alert alert-warning mt-3 mb-0 py-2 small">
+                    Masa tahan telah berakhir. Status sedang direkonsiliasi dengan Midtrans; kursi belum dilepas sampai status transaksi dapat dipastikan.
+                </div>
+            @elseif ($booking->status === 'failed')
+                <div class="cl-sub small mt-3">Riwayat booking tetap tersimpan. Kursi aktif telah dilepas sehingga dapat dipesan kembali.</div>
+            @endif
         </article>
     @empty
-        <div class="cl-panel text-center py-5">
-            Belum ada booking.
+        <div class="cl-panel text-center py-4">
+            <i class="bi bi-ticket-perforated cl-empty-icon"></i>
+            <h3 class="h5 mt-3">Belum ada booking</h3>
+            <p class="cl-sub mb-0">Pemesanan tiket yang kamu buat akan ditampilkan di sini.</p>
         </div>
     @endforelse
 

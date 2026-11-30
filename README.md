@@ -27,7 +27,8 @@ docker compose up -d mariadb fuseki mongo
 docker compose --profile app run --rm app composer install --optimize-autoloader
 # Jalankan hanya jika APP_KEY masih kosong di web\.env.
 docker compose --profile app run --rm app php artisan key:generate
-docker compose --profile app run --rm app php artisan migrate --force
+docker compose --profile app run --rm app php artisan migrate --database=mysql_migrator --force
+docker compose exec app php artisan migrate:status --database=mysql_migrator
 docker compose --profile app up -d app
 ```
 
@@ -61,22 +62,21 @@ python pipeline/02_clean.py --latest-days 180 --max 300
 
 ## Struktur folder
 
-| Folder | Isi |
-|---|---|
-| `pipeline/` | skrip Python untuk ambil TMDB, bersihkan, impor MariaDB, bangun RDF film/bioskop, muat ke Fuseki, dan validasi SPARQL |
-| `ontology/` | ontologi `cinelog.ttl` |
-| `data/` | CSV film dan dataset auditorium/jadwal (`clean/`) serta RDF Turtle/laporan (`rdf/`) |
-| `database/` | skema, trigger, dan stored procedure MariaDB (`sql/`), serta tes SQL (`tests/`) |
-| `sparql/` | query SPARQL bioskop dan federasi Wikidata |
-| `docker/`, `docker-compose.yml` | Fuseki, MariaDB, MongoDB, aplikasi Laravel |
-| `web/` | aplikasi Laravel |
-| `scripts/` | alat bantu: konfigurasi `.env` Laravel dan validasi RDFa |
-| `docs/` | hasil pengujian SPARQL |
+| Folder                          | Isi                                                                                                                   |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `pipeline/`                     | skrip Python untuk ambil TMDB, bersihkan, impor MariaDB, bangun RDF film/bioskop, muat ke Fuseki, dan validasi SPARQL |
+| `ontology/`                     | ontologi `cinelog.ttl`                                                                                                |
+| `data/`                         | CSV film dan dataset auditorium/jadwal (`clean/`) serta RDF Turtle/laporan (`rdf/`)                                   |
+| `database/`                     | skema, trigger, dan stored procedure MariaDB (`sql/`), serta tes SQL (`tests/`)                                       |
+| `sparql/`                       | query SPARQL bioskop dan federasi Wikidata                                                                            |
+| `docker/`, `docker-compose.yml` | Fuseki, MariaDB, MongoDB, aplikasi Laravel                                                                            |
+| `web/`                          | aplikasi Laravel                                                                                                      |
+| `scripts/`                      | alat bantu: konfigurasi `.env` Laravel dan validasi RDFa                                                              |
+| `docs/`                         | hasil pengujian SPARQL                                                                                                |
 
 ## Akun admin
 
 Daftarkan akun di aplikasi, lalu jalankan `docker compose exec app php artisan cinelog:admin email-admin@example.com` dari folder utama proyek untuk menjadikannya admin. Ganti email dengan akun yang terdaftar. Dashboard tersedia di `/admin`.
-
 
 ## Knowledge graph bioskop (Fase 1–2)
 
@@ -110,7 +110,6 @@ python pipeline/06_validate_sparql.py --endpoint http://localhost:3030/cinelog
 ```
 
 Query contoh untuk knowledge graph bioskop tersedia pada `sparql/README.md`. Setelah dataset RDF diperbarui, jalankan kembali `pipeline/05_load_fuseki.py` agar perubahan termuat ke Fuseki. Skrip loader mengganti graph default dengan dataset terbaru lalu menambahkan ontologi.
-
 
 ## Halaman Sedang Tayang (Fase 4)
 

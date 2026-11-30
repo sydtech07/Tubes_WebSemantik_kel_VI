@@ -13,6 +13,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote as url_quote
 
 
 def read_env(path: Path) -> dict[str, str]:
@@ -72,9 +73,26 @@ def main() -> None:
                  f"(jalankan: copy web\\.env.example web\\.env).")
 
     src = read_env(root_env)
-    for needed in ("DB_DATABASE", "DB_USERNAME", "DB_PASSWORD"):
+    for needed in (
+        "DB_DATABASE",
+        "DB_USERNAME",
+        "DB_PASSWORD",
+        "MONGO_APP_USERNAME",
+        "MONGO_APP_PASSWORD",
+    ):
         if not src.get(needed):
             sys.exit(f"{needed} kosong di {root_env}.")
+
+    mongo_database = src.get("MONGO_DATABASE") or "cinelog_chat"
+
+    mongo_user = url_quote(src["MONGO_APP_USERNAME"], safe="")
+    mongo_password = url_quote(src["MONGO_APP_PASSWORD"], safe="")
+    mongo_db = url_quote(mongo_database, safe="")
+
+    mongo_uri = (
+        f"mongodb://{mongo_user}:{mongo_password}"
+        f"@mongo:27017/{mongo_db}?authSource={mongo_db}"
+    )
 
     settings = {
         "APP_NAME": "CINELOG",
@@ -83,8 +101,23 @@ def main() -> None:
         "DB_HOST": "mariadb",
         "DB_PORT": "3306",
         "DB_DATABASE": src["DB_DATABASE"],
-        "DB_USERNAME": src["DB_USERNAME"],
-        "DB_PASSWORD": src["DB_PASSWORD"],
+
+        "MONGO_DATABASE": mongo_database,
+        "MONGODB_URI": mongo_uri,
+
+        # Koneksi normal Laravel
+        "DB_USERNAME": src["APP_DB_USERNAME"],
+        "DB_PASSWORD": src["APP_DB_PASSWORD"],
+
+        # Koneksi khusus migration/deployment
+        "DB_MIGRATOR_USERNAME": src["DB_USERNAME"],
+        "DB_MIGRATOR_PASSWORD": src["DB_PASSWORD"],
+        # "DB_CONNECTION": "mysql",
+        # "DB_HOST": "mariadb",
+        # "DB_PORT": "3306",
+        # "DB_DATABASE": src["DB_DATABASE"],
+        # "DB_USERNAME": src["DB_USERNAME"],
+        # "DB_PASSWORD": src["DB_PASSWORD"],
         "SESSION_DRIVER": "file",
         "CACHE_STORE": "file",
         "QUEUE_CONNECTION": "sync",
@@ -101,8 +134,16 @@ def main() -> None:
 
     print(f"web/.env diperbarui ({len(settings)} pengaturan). Password tidak ditampilkan.")
     for key, value in settings.items():
-        shown = "********" if key in {"DB_PASSWORD", "GEMINI_API_KEY"} else value
-        print(f"  {key}={shown}")
+        shown = (
+            "********"
+            if key in {
+                "DB_PASSWORD",
+                "DB_MIGRATOR_PASSWORD",
+                "MONGODB_URI",
+                "GEMINI_API_KEY",
+            }
+            else value
+        )
 
 
 if __name__ == "__main__":

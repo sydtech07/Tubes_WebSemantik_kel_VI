@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Membaca jadwal tayang dari RDF melalui Apache Jena Fuseki.
@@ -94,6 +95,183 @@ class ScreeningRepository
             return array_values($movies);
         });
     }
+    /**
+     * Resolve one future, scheduled screening from Fuseki for booking.
+     * Never accept price, cinema, movie slug, or show time from the browser.
+     *
+     * @return array<string, mixed>
+     */
+    public function bookableScreening(string $screeningIri): array
+    {
+        $base = rtrim((string) config('cinelog.base_uri'), '/');
+        $pattern = '~^' . preg_quote($base, '~') . '/resource/screening/([A-Za-z0-9][A-Za-z0-9._-]*)$~D';
+
+        if (! preg_match($pattern, $screeningIri)) {
+            throw ValidationException::withMessages([
+                'screening_iri' => 'Identitas jadwal tidak valid. Pilih jadwal dari halaman bioskop.',
+            ]);
+        }
+
+        $event = $this->sparql->iri($screeningIri);
+        $now = Carbon::now('UTC')->format('Y-m-d\\TH:i:sP');
+        $nowLiteral = $this->sparql->lit($now);
+
+        // No cache: availability, timetable, auditorium, and price are revalidated at checkout.
+        $query = <<<SPARQL
+        PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+        SELECT ?movieUrl ?movieTitle ?poster ?cinemaId ?cinemaName ?cinemaCity ?cinemaAddress ?cinemaRegion
+               ?start ?end ?auditorium ?format ?subtitle ?price ?currency WHERE {
+          {$event} a cin:ScreeningEvent ;
+                   cin:screeningStatus "scheduled" ;
+                   schema:workPresented ?movie ;
+                   cin:heldAtCinema ?cinema ;
+                   schema:startDate ?start ;
+                   schema:offers ?offer .
+          OPTIONAL { {$event} schema:endDate ?end }
+          OPTIONAL { {$event} cin:screenedInAuditorium ?room . ?room schema:name ?auditorium }
+          OPTIONAL { {$event} schema:videoFormat ?format }
+          OPTIONAL { {$event} schema:subtitleLanguage ?subtitle }
+          ?movie a cin:Movie ; schema:url ?movieUrl ; schema:name ?movieTitle .
+          OPTIONAL { ?movie schema:image ?poster }
+          ?cinema a cin:Cinema ; schema:identifier ?cinemaId ; schema:name ?cinemaName ; cin:city ?cinemaCity .
+          OPTIONAL { ?cinema schema:address ?cinemaAddress }
+          OPTIONAL { ?cinema schema:addressRegion ?cinemaRegion }
+          ?offer a schema:Offer ; schema:price ?price ; schema:priceCurrency ?currency .
+          FILTER (?start > {$nowLiteral}^^xsd:dateTime)
+          FILTER (STR(?currency) = "IDR")
+        }
+        LIMIT 2
+        SPARQL;
+
+        $rows = $this->sparql->select($this->sparql->prefixes() . $query);
+
+        // Fail closed when the resource is missing or RDF contains conflicting offers.
+        if (count($rows) !== 1) {
+            throw ValidationException::withMessages([
+                'screening_iri' => 'Jadwal tidak tersedia, sudah lewat, atau memiliki data harga yang ambigu.',
+            ]);
+        }
+
+        $row = $rows[0];
+        $moviePrefix = $base . '/film/';
+        $movieUrl = (string) ($row['movieUrl'] ?? '');
+        $slug = str_starts_with($movieUrl, $moviePrefix)
+            ? substr($movieUrl, strlen($moviePrefix))
+            : '';
+        $cinemaId = (string) ($row['cinemaId'] ?? '');
+        $priceText = trim((string) ($row['price'] ?? ''));
+
+        if (! preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/D', $slug)
+            || ! preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/D', $cinemaId)
+            || ! preg_match('/^([0-9]+)(?:\\.0+)?$/D', $priceText, $priceParts)) {
+            throw ValidationException::withMessages([
+                'screening_iri' => 'Metadata jadwal atau harga tiket pada knowledge graph tidak valid.',
+            ]);
+        }
+
+        $price = (int) $priceParts[1];
+        if ($price < 1 || $price > 10000000) {
+            throw ValidationException::withMessages([
+                'screening_iri' => 'Harga tiket pada knowledge graph berada di luar batas yang diizinkan.',
+            ]);
+        }
+
+        try {
+            $startUtc = Carbon::parse((string) $row['start'])->setTimezone('UTC');
+            $endUtc = isset($row['end']) && $row['end'] !== ''
+                ? Carbon::parse((string) $row['end'])->setTimezone('UTC')
+                : null;
+        } catch (\Throwable) {
+            throw ValidationException::withMessages([
+                'screening_iri' => 'Waktu jadwal pada knowledge graph tidak valid.',
+            ]);
+        }
+
+        if ($startUtc->lessThanOrEqualTo(Carbon::now('UTC'))
+            || ($endUtc !== null && $endUtc->lessThanOrEqualTo($startUtc))) {
+            throw ValidationException::withMessages([
+                'screening_iri' => 'Jadwal sudah dimulai atau memiliki rentang waktu tidak valid.',
+            ]);
+        }
+
+        return [
+            'iri' => $screeningIri,
+            'movie_slug' => $slug,
+            'movie_title' => (string) ($row['movieTitle'] ?? $slug),
+            'poster' => $row['poster'] ?? null,
+            'cinema_id' => $cinemaId,
+            'cinema_name' => (string) ($row['cinemaName'] ?? $cinemaId),
+            'cinema_city' => (string) ($row['cinemaCity'] ?? ''),
+            'cinema_address' => (string) ($row['cinemaAddress'] ?? ''),
+            'cinema_region' => (string) ($row['cinemaRegion'] ?? ''),
+            'auditorium_name' => (string) ($row['auditorium'] ?? ''),
+            'show_start' => $startUtc->format('Y-m-d H:i:s'),
+            'show_end' => $endUtc?->format('Y-m-d H:i:s'),
+            'video_format' => (string) ($row['format'] ?? ''),
+            'subtitle_language' => (string) ($row['subtitle'] ?? ''),
+            'price' => $price,
+            'currency' => 'IDR',
+        ];
+    }
+
+    /**
+     * Resolve display metadata for historical bookings in one SPARQL request.
+     * Booking values are passed as validated IRIs and used only as VALUES entries.
+     *
+     * @param iterable<int, mixed> $bookings
+     * @return array<string, array<string, string>> keyed by screening IRI
+     */
+    public function detailsForBookings(iterable $bookings): array
+    {
+        $iris = [];
+        foreach ($bookings as $booking) {
+            $iri = (string) ($booking->screening_iri ?? '');
+            if ($iri === '') {
+                continue;
+            }
+            try {
+                $iris[$iri] = $this->sparql->iri($iri);
+            } catch (\Throwable) {
+                // Invalid or legacy IRIs are omitted; snapshot columns remain available.
+            }
+        }
+
+        if ($iris === []) {
+            return [];
+        }
+
+        $values = implode("\n", array_values($iris));
+        $query = <<<SPARQL
+        SELECT DISTINCT ?event ?movieTitle ?poster ?cinemaId ?cinemaName ?city ?address ?region
+                        ?start ?end ?auditorium ?format ?subtitle WHERE {
+          VALUES ?event { {$values} }
+          ?event a cin:ScreeningEvent ;
+                 cin:heldAtCinema ?cinema ;
+                 schema:workPresented ?movie ;
+                 schema:startDate ?start .
+          OPTIONAL { ?event schema:endDate ?end }
+          OPTIONAL { ?event cin:screenedInAuditorium ?room . ?room schema:name ?auditorium }
+          OPTIONAL { ?event schema:videoFormat ?format }
+          OPTIONAL { ?event schema:subtitleLanguage ?subtitle }
+          ?movie schema:name ?movieTitle .
+          OPTIONAL { ?movie schema:image ?poster }
+          ?cinema schema:identifier ?cinemaId ; schema:name ?cinemaName ; cin:city ?city .
+          OPTIONAL { ?cinema schema:address ?address }
+          OPTIONAL { ?cinema schema:addressRegion ?region }
+        }
+        SPARQL;
+
+        $details = [];
+        foreach ($this->sparql->select($this->sparql->prefixes() . $query) as $row) {
+            $event = (string) ($row['event'] ?? '');
+            if ($event !== '') {
+                $details[$event] = $row;
+            }
+        }
+
+        return $details;
+    }
+
     public function cities(): array
     {
         $query = <<<'SPARQL'

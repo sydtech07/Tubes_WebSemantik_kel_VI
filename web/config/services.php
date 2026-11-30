@@ -59,7 +59,7 @@ return [
     'client_key' => env('MIDTRANS_CLIENT_KEY'),
     'signature_key' => env('MIDTRANS_SIGNATURE_KEY'),
     'notification_url' => env('MIDTRANS_NOTIFICATION_URL'),
-    'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+    'is_production' => filter_var(env('MIDTRANS_IS_PRODUCTION', false), FILTER_VALIDATE_BOOL),
     ],
 
 ];

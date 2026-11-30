@@ -11,6 +11,16 @@ use Tests\TestCase;
 
 class ChatbotServiceTest extends TestCase
 {
+    private const CONVERSATION_ID = '550e8400-e29b-41d4-a716-446655440000';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Unit tests must not write test conversations to a developer's MongoDB database.
+        Config::set('services.mongodb.uri', null);
+    }
+
     private function mockMovies(array $movies, ?callable $assertQuery = null): void
     {
         $this->mock(SparqlClient::class, function ($mock) use ($movies, $assertQuery) {
@@ -55,7 +65,7 @@ class ChatbotServiceTest extends TestCase
             ]),
         ]);
 
-        $reply = app(ChatbotService::class)->askMovieBot('Rekomendasikan film action terbaik tahun 2026');
+        $reply = app(ChatbotService::class)->askMovieBot('Rekomendasikan film action terbaik tahun 2026', self::CONVERSATION_ID);
 
         $this->assertSame('Coba tonton film ini.', $reply);
         Http::assertSent(fn (Request $request) => $request->url() ===
@@ -78,7 +88,7 @@ class ChatbotServiceTest extends TestCase
             'generativelanguage.googleapis.com/*' => Http::response([], 503),
         ]);
 
-        $reply = app(ChatbotService::class)->askMovieBot('Rekomendasi film?');
+        $reply = app(ChatbotService::class)->askMovieBot('Rekomendasi film?', self::CONVERSATION_ID);
 
         $this->assertStringContainsString('Film Action dari Dataset', $reply);
         $this->assertStringContainsString('/film/film-action-2026-123', $reply);
@@ -99,7 +109,7 @@ class ChatbotServiceTest extends TestCase
             ]),
         ]);
 
-        $reply = app(ChatbotService::class)->askMovieBot('Rekomendasi film action');
+        $reply = app(ChatbotService::class)->askMovieBot('Rekomendasi film action', self::CONVERSATION_ID);
 
         $this->assertSame('Tonton /film/film-action-2026-123', $reply);
     }
@@ -121,7 +131,7 @@ class ChatbotServiceTest extends TestCase
             ]),
         ]);
 
-        $reply = app(ChatbotService::class)->askMovieBot('Film dengan cerita luar angkasa');
+        $reply = app(ChatbotService::class)->askMovieBot('Film dengan cerita luar angkasa', self::CONVERSATION_ID);
 
         $this->assertSame('Film ini ada di dataset.', $reply);
         Http::assertSent(fn (Request $request) => $request->url() ===
@@ -138,7 +148,7 @@ class ChatbotServiceTest extends TestCase
                 && ! str_contains($query, 'CONTAINS(');
         });
 
-        $reply = app(ChatbotService::class)->askMovieBot('film yang bertema horror');
+        $reply = app(ChatbotService::class)->askMovieBot('film yang bertema horror', self::CONVERSATION_ID);
 
         $this->assertStringContainsString('belum menemukan film', $reply);
     }
@@ -153,7 +163,7 @@ class ChatbotServiceTest extends TestCase
                 && ! str_contains($query, '"saja"');
         });
 
-        $reply = app(ChatbotService::class)->askMovieBot('film apa saja yang di perankan Tom Holland');
+        $reply = app(ChatbotService::class)->askMovieBot('film apa saja yang di perankan Tom Holland', self::CONVERSATION_ID);
 
         $this->assertStringContainsString('belum menemukan film', $reply);
     }
@@ -168,7 +178,7 @@ class ChatbotServiceTest extends TestCase
         });
         Http::preventStrayRequests();
 
-        $reply = app(ChatbotService::class)->askMovieBot('Rekomendasi film action');
+        $reply = app(ChatbotService::class)->askMovieBot('Rekomendasi film action', self::CONVERSATION_ID);
 
         $this->assertStringContainsString('tidak dapat membaca knowledge graph', $reply);
         Http::assertNothingSent();

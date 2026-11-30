@@ -6,8 +6,8 @@ FROM php:8.3-cli
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
     git unzip curl ca-certificates \
-    libzip-dev libicu-dev libssl-dev pkg-config \
- && docker-php-ext-install pdo_mysql zip intl bcmath \
+    libzip-dev libicu-dev libssl-dev libsqlite3-dev pkg-config \
+ && docker-php-ext-install pdo_mysql pdo_sqlite zip intl bcmath \
  && rm -rf /var/lib/apt/lists/*
 
 # Unduh paket MongoDB secara langsung, lalu pasang dari arsip lokal.

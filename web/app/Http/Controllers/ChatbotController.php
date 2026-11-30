@@ -12,10 +12,11 @@ class ChatbotController extends Controller
     {
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:1000'],
+            'conversation_id' => ['required', 'uuid'],
         ]);
 
         return response()->json([
-            'reply' => $chatbot->askMovieBot($validated['message']),
+            'reply' => $chatbot->askMovieBot($validated['message'], $validated['conversation_id']),
         ]);
     }
 }

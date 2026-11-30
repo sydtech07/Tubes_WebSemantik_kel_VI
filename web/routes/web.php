@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/ulasan/{review}', [AdminController::class, 'destroy'])->name('reviews.destroy');
     });
     Route::post('/booking/{booking}/bayar', [BookingController::class, 'pay'])
+        ->middleware('throttle:10,1')
         ->name('bookings.pay');
 });
 

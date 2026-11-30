@@ -19,68 +19,69 @@ class ChatbotService
 
     public function __construct(private ?SparqlClient $sparql = null) {}
 
-    public function askMovieBot(string $userQuery): string
+    public function askMovieBot(string $userQuery, string $conversationId): string
     {
         $userQuery = trim(preg_replace('/\s+/u', ' ', $userQuery) ?? '');
         if ($userQuery === '') {
             return 'Tulis pertanyaan tentang film, orang, genre, atau rekomendasi.';
         }
+
+        // Laravel session identifies the browser owner; conversation ID separates chats.
+        $sessionId = (string) session()->getId();
         $apiKey = config('services.gemini.api_key');
         $context = $this->movieContext($userQuery);
 
-        if (! $apiKey) {
-            return $this->semanticFallback($context);
-        }
-
-        $model = config('services.gemini.model');
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
         if ($context['error']) {
-            return 'Maaf, saya tidak dapat membaca knowledge graph CINÉLOG saat ini. Coba lagi sebentar lagi.';
-        }
-        $history = $this->history((string) session()->getId());
-        $prompt = "Kamu adalah asisten film CINÉLOG. Jawab dalam bahasa Indonesia dengan ringkas dan jujur.\n"
-            ."Jawab pertanyaan film berdasarkan DATA knowledge graph CINÉLOG di bawah ini. Data itu hasil pencarian untuk pertanyaan pengguna, termasuk rekomendasi berdasarkan genre, sinopsis, kata kunci, dan skor TMDB.\n"
-            ."Jangan mengarang judul, skor, sinopsis, atau fakta yang tidak ada di data. Jika data relevan tersedia, gunakan data tersebut secara langsung. Jika tidak ada, katakan bahwa dataset belum punya data yang cocok. Skor dan jumlah suara adalah milik TMDB.\n"
-            ."Untuk tautan film, gunakan URL relatif /film/... yang tercantum di data; jangan membuat URL localhost atau domain lain.\n"
-            ."DATA RDF/FUSEKI:\n{$context['text']}\n"
-            ."RIWAYAT SINGKAT:\n{$history}\n"
-            ."PERTANYAAN PENGGUNA:\n{$userQuery}";
+            $reply = 'Maaf, saya tidak dapat membaca knowledge graph CINÉLOG saat ini. Coba lagi sebentar lagi.';
+        } elseif (! $apiKey) {
+            $reply = $this->semanticFallback($context);
+        } else {
+            $model = config('services.gemini.model');
+            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
+            $history = $this->history($conversationId, $sessionId);
+            $prompt = "Kamu adalah asisten film CINÉLOG. Jawab dalam bahasa Indonesia dengan ringkas dan jujur.\n"
+                ."Jawab pertanyaan film berdasarkan DATA knowledge graph CINÉLOG di bawah ini. Data itu hasil pencarian untuk pertanyaan pengguna, termasuk rekomendasi berdasarkan genre, sinopsis, kata kunci, dan skor TMDB.\n"
+                ."Jangan mengarang judul, skor, sinopsis, atau fakta yang tidak ada di data. Jika data relevan tersedia, gunakan data tersebut secara langsung. Jika tidak ada, katakan bahwa dataset belum punya data yang cocok. Skor dan jumlah suara adalah milik TMDB.\n"
+                ."Untuk tautan film, gunakan URL relatif /film/... yang tercantum di data; jangan membuat URL localhost atau domain lain.\n"
+                ."DATA RDF/FUSEKI:\n{$context['text']}\n"
+                ."RIWAYAT SINGKAT:\n{$history}\n"
+                ."PERTANYAAN PENGGUNA:\n{$userQuery}";
 
-        try {
-            $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
-                ->timeout(20)
-                ->post($url, [
-                    'contents' => [
-                        [
-                            'parts' => [
-                                ['text' => $prompt],
+            try {
+                $response = Http::withHeaders(['x-goog-api-key' => $apiKey])
+                    ->timeout(20)
+                    ->post($url, [
+                        'contents' => [
+                            [
+                                'parts' => [
+                                    ['text' => $prompt],
+                                ],
                             ],
                         ],
-                    ],
-                ]);
+                    ]);
 
-            if (! $response->successful()) {
-                Log::warning('Gemini chatbot request failed.', ['status' => $response->status()]);
-
-                return $this->semanticFallback($context);
+                if (! $response->successful()) {
+                    Log::warning('Gemini chatbot request failed.', ['status' => $response->status()]);
+                    $reply = $this->semanticFallback($context);
+                } else {
+                    $reply = data_get($response->json(), 'candidates.0.content.parts.0.text');
+                    if (! is_string($reply) || trim($reply) === '') {
+                        Log::warning('Gemini chatbot returned no reply.');
+                        $reply = $this->semanticFallback($context);
+                    } else {
+                        $reply = $this->normalizeFilmUrls($reply);
+                    }
+                }
+            } catch (ConnectionException $exception) {
+                Log::warning('Gemini chatbot connection failed.', ['message' => $exception->getMessage()]);
+                $reply = $this->semanticFallback($context);
             }
-
-            $reply = data_get($response->json(), 'candidates.0.content.parts.0.text');
-            if (! is_string($reply) || trim($reply) === '') {
-                Log::warning('Gemini chatbot returned no reply.');
-
-                return $this->semanticFallback($context);
-            }
-
-            $reply = $this->normalizeFilmUrls($reply);
-            $this->saveHistory((string) session()->getId(), $userQuery, $reply);
-
-            return $reply;
-        } catch (ConnectionException $exception) {
-            Log::warning('Gemini chatbot connection failed.', ['message' => $exception->getMessage()]);
-
-            return $this->semanticFallback($context);
         }
+
+        // Persist both Gemini replies and fallback replies in the active conversation.
+        $this->saveHistory($conversationId, $sessionId, $userQuery, $reply);
+
+        return $reply;
     }
 
     /**
@@ -276,15 +277,19 @@ class ChatbotService
             ."\n\nSkor yang dicantumkan berasal dari TMDB.";
     }
 
-    private function history(string $sessionId): string
+    private function history(string $conversationId, string $sessionId): string
     {
         if (! class_exists(Client::class) || ! config('services.mongodb.uri')) {
             return 'Tidak ada riwayat tersimpan.';
         }
         try {
             $client = new Client(config('services.mongodb.uri'));
+            $sessionHash = hash('sha256', $sessionId);
             $rows = $client->selectDatabase(config('services.mongodb.database'))->selectCollection('chat_messages')
-                ->find(['session_id' => $sessionId], ['sort' => ['created_at' => -1], 'limit' => 6])->toArray();
+                ->find(
+                    ['conversation_id' => $conversationId, 'session_hash' => $sessionHash],
+                    ['sort' => ['created_at' => -1], 'limit' => 6]
+                )->toArray();
 
             return implode("\n", array_reverse(array_map(fn ($row) => ($row['user'] ?? '').' => '.($row['assistant'] ?? ''), $rows))) ?: 'Tidak ada riwayat tersimpan.';
         } catch (\Throwable $e) {
@@ -294,15 +299,17 @@ class ChatbotService
         }
     }
 
-    private function saveHistory(string $sessionId, string $user, string $assistant): void
+    private function saveHistory(string $conversationId, string $sessionId, string $user, string $assistant): void
     {
         if (! class_exists(Client::class) || ! config('services.mongodb.uri')) {
             return;
         }
         try {
             $client = new Client(config('services.mongodb.uri'));
+            $sessionHash = hash('sha256', $sessionId);
             $client->selectDatabase(config('services.mongodb.database'))->selectCollection('chat_messages')->insertOne([
-                'session_id' => $sessionId,
+                'conversation_id' => $conversationId,
+                'session_hash' => $sessionHash,
                 'user' => Str::limit($user, 1000, ''),
                 'assistant' => Str::limit($assistant, 4000, ''),
                 'created_at' => new UTCDateTime,

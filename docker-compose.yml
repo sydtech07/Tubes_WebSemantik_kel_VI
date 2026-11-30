@@ -77,6 +77,23 @@ services:
       mariadb:
         condition: service_healthy
 
+  # Scheduler Laravel: expire booking hold dan sinkronkan status Midtrans setiap menit.
+  scheduler:
+    build:
+      context: ./docker/php
+    container_name: cinelog-scheduler
+    restart: unless-stopped
+    profiles: ['app']
+    working_dir: /var/www/html
+    volumes:
+      - ./web:/var/www/html
+      - ./data:/var/www/data:ro
+      - app_vendor:/var/www/html/vendor
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    command: ['php', 'artisan', 'schedule:work']
+
   # Laravel di dalam container.
   #   docker compose --profile app up -d --build
   app:

@@ -2,6 +2,7 @@
 .env
 pipeline/.env
 web/.env
+backups/
 
 # ---- Data mentah TMDB & log (bisa dibuat ulang; ukurannya besar) ----
 # data/clean (CSV) dan data/rdf (Turtle) SENGAJA ikut di-commit agar anggota lain

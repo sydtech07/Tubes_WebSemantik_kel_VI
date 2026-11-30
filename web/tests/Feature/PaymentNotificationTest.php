@@ -37,13 +37,28 @@ class PaymentNotificationTest extends TestCase
         });
         (require database_path('migrations/2026_11_19_000001_create_bookings_tables.php'))->up();
         (require database_path('migrations/2026_11_21_020659_add_midtrans_fields_to_bookings_table.php'))->up();
+        (require database_path('migrations/2026_11_29_200000_harden_booking_payments_and_seat_holds.php'))->up();
+        (require database_path('migrations/2026_11_30_090000_add_booking_display_snapshots.php'))->up();
         (require database_path('migrations/2026_11_24_210000_create_notifications_table.php'))->up();
         Notification::fake();
         $this->user = User::create(['name' => 'Penonton', 'email' => 'viewer@example.test', 'password' => 'password']);
         $this->booking = Booking::create(['user_id' => $this->user->id, 'screening_iri' => 'http://example.test/screening/1',
             'movie_slug' => 'film-contoh', 'cinema_id' => 'centre-point-xxi', 'show_start' => now()->addDay(),
-            'seat_count' => 1, 'total_amount' => 45000, 'status' => 'pending', 'midtrans_order_id' => 'CINELOG-TEST-1']);
+            'seat_count' => 1, 'total_amount' => 45000, 'status' => 'pending', 'midtrans_order_id' => 'CINELOG-TEST-1',
+            'hold_expires_at' => now()->addMinutes(15)]);
         Http::preventStrayRequests();
+    }
+
+    private function createActiveSeatLock(string $seatCode = 'A01'): void
+    {
+        DB::table('booking_seat_locks')->insert([
+            'booking_id' => $this->booking->id,
+            'screening_iri' => $this->booking->screening_iri,
+            'seat_code' => $seatCode,
+            'expires_at' => now()->addMinutes(15),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     private function payload(string $status = 'settlement', string $amount = '45000.00'): array
@@ -57,6 +72,7 @@ class PaymentNotificationTest extends TestCase
 
     public function test_stale_booking_instances_reuse_one_token_and_order(): void
     {
+        $this->createActiveSeatLock();
         $this->booking->update(['midtrans_order_id' => null]);
         $first = $this->booking->fresh();
         $second = $this->booking->fresh();
@@ -70,6 +86,7 @@ class PaymentNotificationTest extends TestCase
 
     public function test_failed_request_preserves_order_id_for_retry(): void
     {
+        $this->createActiveSeatLock();
         $this->booking->update(['midtrans_order_id' => null]);
         Http::fakeSequence()->pushResponse(Http::failedConnection())->push(['token' => 'retry-token']);
         try {
@@ -83,7 +100,12 @@ class PaymentNotificationTest extends TestCase
         $this->travel(2)->seconds();
         $this->assertSame('retry-token', app(MidtransPayment::class)->snapToken($this->booking));
         $this->assertSame($orderId, $this->booking->fresh()->midtrans_order_id);
-        Http::assertSent(fn ($request) => $request['transaction_details']['order_id'] === $orderId);
+        $this->assertTrue($this->booking->fresh()->hold_expires_at->isFuture());
+        $this->assertTrue(DB::table('booking_seat_locks')->where('booking_id', $this->booking->id)
+            ->value('expires_at') !== null);
+        Http::assertSent(fn ($request) => $request['transaction_details']['order_id'] === $orderId
+            && $request['expiry']['duration'] === MidtransPayment::HOLD_MINUTES
+            && $request['expiry']['unit'] === 'minutes');
     }
 
     public function test_stale_pending_booking_cannot_start_payment_after_settlement(): void
@@ -100,10 +122,59 @@ class PaymentNotificationTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_expired_notification_releases_active_lock_but_keeps_booking_seat_history(): void
+    {
+        $seat = $this->booking->seats()->create([
+            'screening_iri' => $this->booking->screening_iri,
+            'seat_code' => 'A01',
+        ]);
+        DB::table('booking_seat_locks')->insert([
+            'booking_id' => $this->booking->id,
+            'screening_iri' => $this->booking->screening_iri,
+            'seat_code' => 'A01',
+            'expires_at' => now()->addMinutes(15),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->postJson('/payments/midtrans/notification', $this->payload('expire'))->assertOk();
+
+        $this->assertSame('failed', $this->booking->fresh()->status);
+        $this->assertSame(1, $this->booking->seats()->count());
+        $this->assertSame(0, DB::table('booking_seat_locks')->where('booking_id', $this->booking->id)->count());
+        $this->assertNotNull($seat->fresh());
+    }
+
+    public function test_zero_amount_booking_cannot_be_marked_paid(): void
+    {
+        $this->booking->update(['total_amount' => 0]);
+        $this->postJson('/payments/midtrans/notification', $this->payload('settlement', '0.00'))
+            ->assertUnprocessable();
+        $this->assertSame('pending', $this->booking->fresh()->status);
+    }
+
+    public function test_late_settlement_does_not_resurrect_a_failed_booking(): void
+    {
+        $this->booking->update(['status' => 'failed', 'hold_expires_at' => null]);
+        $this->postJson('/payments/midtrans/notification', $this->payload('settlement'))->assertOk();
+
+        $this->assertSame('failed', $this->booking->fresh()->status);
+        $this->assertNull($this->booking->fresh()->paid_at);
+        $this->assertSame(0, DB::table('booking_seat_locks')
+            ->where('booking_id', $this->booking->id)->count());
+    }
+
     public function test_valid_notification_marks_paid_and_retries_preserve_paid_at(): void
     {
+        $this->createActiveSeatLock();
+
         $url = '/payments/midtrans/notification';
         $this->postJson($url, $this->payload())->assertOk();
+        $this->assertDatabaseHas('booking_seat_locks', [
+            'booking_id' => $this->booking->id,
+            'seat_code' => 'A01',
+            'expires_at' => null,
+        ]);
         $paidAt = $this->booking->fresh()->paid_at->toIso8601String();
         $this->travel(5)->minutes();
         $this->postJson($url, $this->payload())->assertOk();
@@ -171,6 +242,7 @@ class PaymentNotificationTest extends TestCase
 
     public function test_existing_snap_token_is_reused_and_override_is_optional(): void
     {
+        $this->createActiveSeatLock();
         config(['services.midtrans.notification_url' => 'https://cinelog.example.test/payments/midtrans/notification']);
         $this->booking->update(['midtrans_snap_token' => 'saved-token']);
         $payment = app(MidtransPayment::class);
@@ -230,4 +302,64 @@ class PaymentNotificationTest extends TestCase
 
         $this->assertNotNull($notification->fresh()->read_at);
     }
+    public function test_http_200_provider_404_expires_only_after_local_hold_deadline(): void
+    {
+        $this->createActiveSeatLock();
+        $this->booking->seats()->create([
+            'screening_iri' => $this->booking->screening_iri,
+            'seat_code' => 'A01',
+        ]);
+        $this->booking->update([
+            'midtrans_snap_token' => null,
+            'hold_expires_at' => now()->subMinute(),
+        ]);
+
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/*/status' => Http::response([
+                'status_code' => '404',
+                'status_message' => "Transaction doesn't exist.",
+            ], 200),
+        ]);
+
+        $result = app(MidtransPayment::class)->sync($this->booking->fresh());
+
+        $this->assertSame('failed', $result->fresh()->status);
+        $this->assertSame('hold_expired_no_transaction', $result->fresh()->status_reason);
+        $this->assertSame(0, DB::table('booking_seat_locks')->where('booking_id', $this->booking->id)->count());
+        $this->assertSame(1, $this->booking->seats()->count());
+    }
+
+    public function test_http_200_provider_404_before_deadline_keeps_booking_and_lock(): void
+    {
+        $this->createActiveSeatLock();
+        $this->booking->update(['hold_expires_at' => now()->addMinutes(5)]);
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/*/status' => Http::response([
+                'status_code' => '404',
+                'status_message' => "Transaction doesn't exist.",
+            ], 200),
+        ]);
+
+        $result = app(MidtransPayment::class)->sync($this->booking->fresh());
+
+        $this->assertSame('pending', $result->fresh()->status);
+        $this->assertSame(1, DB::table('booking_seat_locks')->where('booking_id', $this->booking->id)->count());
+    }
+
+    public function test_status_lookup_deny_marks_failed_and_releases_active_lock(): void
+    {
+        $this->createActiveSeatLock();
+        $data = $this->payload('deny');
+        unset($data['signature_key']);
+        Http::fake([
+            'https://api.sandbox.midtrans.com/v2/*/status' => Http::response($data, 200),
+        ]);
+
+        $result = app(MidtransPayment::class)->sync($this->booking->fresh());
+
+        $this->assertSame('failed', $result->fresh()->status);
+        $this->assertSame('payment_denied', $result->fresh()->status_reason);
+        $this->assertSame(0, DB::table('booking_seat_locks')->where('booking_id', $this->booking->id)->count());
+    }
+
 }

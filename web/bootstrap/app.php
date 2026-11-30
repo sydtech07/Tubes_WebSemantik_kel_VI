@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\ExpirePendingBookings;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\TrackActivity;
 use Illuminate\Foundation\Application;
@@ -13,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withCommands([ExpirePendingBookings::class])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => EnsureAdmin::class,
