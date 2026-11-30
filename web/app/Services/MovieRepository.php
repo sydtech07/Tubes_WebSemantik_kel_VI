@@ -5,11 +5,6 @@ namespace App\Services;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
-
-/**
- * Semua query SPARQL untuk katalog dan halaman film ada di sini.
- * Controller tidak boleh menulis SPARQL sendiri; cukup memanggil kelas ini.
- */
 class MovieRepository
 {
     /** Kunci ?sort => klausa ORDER BY. Hanya nilai di sini yang pernah masuk ke query (whitelist). */
@@ -30,7 +25,6 @@ class MovieRepository
     public function catalog(string $q, int|array|null $genreIds, string $sort, int $page, int $perPage): array
     {
         $genreIds = self::normalizeGenres($genreIds);
-        // Cache 5 menit: katalog tidak berubah antar permintaan, dan tiap halaman butuh 2 query SPARQL.
         $key = 'cinelog.catalog.v1.'.md5(json_encode([$q, $genreIds, $sort, $page, $perPage]));
         $hit = Cache::get($key);
         if ($hit !== null) {
@@ -84,8 +78,7 @@ class MovieRepository
 
     /**
      * Daftar genre beserta jumlah film (untuk chip filter). Di-cache 1 jam,
-     * tetapi hasil KOSONG tidak pernah di-cache (agar chip langsung muncul setelah data dimuat ke Fuseki).
-     *
+     * 
      * @return array<int, array{id: int, label: string, n: int}>
      */
     public function genres(): array
@@ -119,7 +112,7 @@ class MovieRepository
 
     /**
      * Film unggulan untuk hero beranda: paling populer yang punya gambar latar. Di-cache 10 menit
-     * (hasil kosong tidak di-cache).
+     *
      *
      * @return array<int, array<string, mixed>>
      */
@@ -167,7 +160,6 @@ class MovieRepository
      */
     public function detail(string $slug): ?array
     {
-        // Cache 10 menit: halaman film menjalankan 4-5 query SPARQL berurutan. Hasil kosong (null) tidak disimpan.
         $key = 'cinelog.detail.v1.'.$slug;
         $hit = Cache::get($key);
         if ($hit !== null) {
@@ -175,7 +167,7 @@ class MovieRepository
         }
         $data = $this->detailFresh($slug);
         if ($data !== null) {
-            Cache::put($key, $data, 21600);   // 6 jam; data film statis. Hangatkan lebih dulu dengan: php artisan cinelog:warm
+            Cache::put($key, $data, 21600); 
         }
 
         return $data;
@@ -242,7 +234,6 @@ class MovieRepository
         LIMIT 30
         SPARQL;
 
-        // Keempat query tidak saling bergantung (semuanya hanya butuh IRI film), jadi dikirim bersamaan.
         $res = $this->sparql->selectMany([
             'main' => $prefix.$mainQuery,
             'genres' => $prefix.$genreQuery,

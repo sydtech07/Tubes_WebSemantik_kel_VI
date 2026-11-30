@@ -4,17 +4,8 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
 
-/**
- * Pencarian di knowledge graph CINÉLOG (Fuseki): film, orang (aktor, sutradara, penulis, komposer),
- * karakter, dan genre. Juga: saran saat mengetik, "mungkin maksud Anda", dan data halaman orang.
- *
- * Semua SPARQL untuk fitur ini ada di kelas ini; controller tidak menulis SPARQL.
- * Daftar nama (vocabulary) diambil SEKALI dari Fuseki lalu di-cache, jadi saran saat mengetik
- * tidak membebani Fuseki di setiap ketukan tombol.
- */
 class GraphSearch
 {
-    /** Kata Indonesia -> nama genre TMDB (Inggris), agar "horor" menemukan "Horror". */
     public const GENRE_ALIAS = [
         'aksi' => 'action', 'petualangan' => 'adventure', 'animasi' => 'animation', 'komedi' => 'comedy',
         'kriminal' => 'crime', 'dokumenter' => 'documentary', 'keluarga' => 'family', 'fantasi' => 'fantasy',
@@ -31,10 +22,6 @@ class GraphSearch
     {
     }
 
-    /**
-     * Peringkat kecocokan satu nama terhadap kata kunci (semua sudah dilipat/folded), atau null bila tidak cocok.
-     * 0 = di awal nama, 1 = di awal sebuah kata, 2 = di tengah, 3 = tiap kata kunci adalah awal sebuah kata, tapi tidak berurutan.
-     */
     private function rank(string $norm, string $comp, string $n, string $c, array $tokens): ?int
     {
         $pos = strpos($norm, $n);
@@ -60,27 +47,22 @@ class GraphSearch
                 }
             }
 
-            return 3;                                   // "aktor 3" cocok dengan "Aktor Uji 3" (tapi tidak dengan "Aktor Uji 13")
+            return 3;                                  
         }
 
         return null;
     }
 
-    // =================================================================== kata kunci
+    // =============== kata kunci
     /** Huruf kecil, spasi dirapikan, maksimal 60 karakter. */
     public function clean(string $q): string
     {
         return mb_substr(mb_strtolower(trim(preg_replace('/\s+/u', ' ', $q) ?? '')), 0, 60);
     }
 
-    /** Huruf kecil tanpa aksen dan tanda baca: "Zoé Bellas" -> "zoe bellas", "Spider-Man" -> "spider man". */
-        /** Huruf kecil tanpa aksen dan tanda baca: "Zoé Bellas" -> "zoe bellas", "Spider-Man" -> "spider man". */
-       /** Huruf kecil tanpa aksen dan tanda baca: "Zoé Bellas" -> "zoe bellas", "Spider-Man" -> "spider man". */
     public function fold(string $text): string
     {
         $text = mb_strtolower($text);
-        // Transliterator dibuat SEKALI lalu dipakai ulang. Memanggil transliterator_transliterate() dengan teks
-        // aturan di tiap nama membuat ulang objeknya setiap kali (15x lebih lambat untuk puluhan ribu nama).
         self::$ascii ??= class_exists(\Transliterator::class)
             ? (\Transliterator::create('Any-Latin; Latin-ASCII; Lower()') ?: false)
             : false;
@@ -90,9 +72,6 @@ class GraphSearch
 
         return trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', $text) ?? '');
     }
-    /**
-     * yang cocok bila aksen diabaikan (supaya "zoe" menemukan "Zoé"; CONTAINS di SPARQL peka aksen).
-     */
     public function terms(string $q): array
     {
         $q = $this->clean($q);
@@ -122,12 +101,6 @@ class GraphSearch
         return array_values(array_unique($terms));
     }
 
-    // =================================================================== vocabulary (di-cache)
-    /**
-     * Semua judul film, nama orang, dan nama genre dalam satu daftar ringkas.
-     * Elemen: [jenis, label, kunci, label_polos, popularitas, label_tanpa_spasi]
-     * 'kunci' = slug (film) atau ID TMDB (orang, genre). Hasil kosong tidak di-cache.
-     */
     public function vocabulary(): array
     {
         $cached = Cache::get(self::VOCAB_KEY);
@@ -159,10 +132,8 @@ class GraphSearch
         return $vocab;
     }
 
-    // =================================================================== saran saat mengetik
+    // ==========================saran saat mengetik
     /**
-     * Saran untuk kotak pencarian: sampai 4 film, 3 orang, 2 genre. Murni dari cache, tanpa ke Fuseki.
-     *
      * @return array<int, array{kind: string, label: string, key: string}>
      */
     public function suggest(string $q): array
@@ -209,7 +180,6 @@ class GraphSearch
 
         $found = [];
         foreach ($this->vocabulary() as [$kind, $label, $key, $norm, $pop, $comp]) {
-            // bandingkan dengan awalan nama sepanjang kata kunci, lalu dengan tiap kata
             $best = levenshtein($c, substr($comp, 0, $len));
             if ($best > 0) {
                 foreach (explode(' ', $norm) as $word) {
@@ -243,7 +213,6 @@ class GraphSearch
     // =================================================================== halaman hasil pencarian
     /**
      * Cari di film, orang, karakter, dan genre sekaligus. 'queries' berisi SPARQL yang dijalankan
-     * (ditampilkan di halaman sebagai bahan demo).
      */
     public function search(string $q): array
     {
@@ -260,9 +229,7 @@ class GraphSearch
             $query = $prefix . $query;
             $result['queries'][$name] = $query;
 
-                       // Satu query yang gagal atau lambat (timeout) tidak boleh menggagalkan tiga query lainnya.
             try {
-                // Query agregat tanpa data bisa mengembalikan satu baris kosong; baris tanpa variabel kunci dibuang.
                 return array_values(array_filter($this->sparql->select($query), fn ($r) => isset($r[$needs])));
             } catch (\Throwable $e) {
                 $result['failed'][] = $name;
@@ -289,8 +256,7 @@ class GraphSearch
         SPARQL;
 
           // Daftar orang dicari tanpa menghitung film (cepat). Jumlah film dihitung terpisah di bawah,
-        // hanya untuk orang yang cocok. Menggabungkan keduanya dengan OPTIONAL + property path
-        // (a|b|c|d) membuat Fuseki macet (timeout) di data penuh.
+        // hanya untuk orang yang cocok. Menggabungkan keduanya dengan OPTIONAL + property path//
         $people = <<<SPARQL
         SELECT DISTINCT ?p ?name ?photo ?id WHERE {
           VALUES ?term { {$values} }
@@ -357,8 +323,6 @@ class GraphSearch
     /** Profil + filmografi satu orang (di-cache 10 menit), atau null bila tidak ada. */
         /**
      * Jumlah film per orang (sebagai aktor, sutradara, penulis, atau komposer) untuk daftar IRI yang sudah pasti.
-     * Memakai pola sederhana dengan ?p sudah terikat (VALUES), bukan property path, agar tiap pola cukup satu pencarian indeks.
-     *
      * @param  array<int, string>  $iris
      * @return array<string, int> IRI => jumlah film
      */
