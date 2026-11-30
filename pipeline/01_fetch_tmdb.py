@@ -20,7 +20,7 @@ import json
 import os
 from datetime import date, datetime, timedelta, timezone
 
-from common import RAW_DIR, TmdbClient, setup_logging
+from common import RAW_DIR, TmdbClient, setup_logging, record_run
 
 log = setup_logging("fetch")
 
@@ -126,6 +126,8 @@ def main() -> None:
             log.info("Progres %d/%d (baru=%d, dilewati=%d, gagal=%d)", i, len(candidates), ok, skipped, failed)
 
     log.info("Selesai. Baru diunduh=%d, sudah ada=%d, gagal=%d. File ada di %s", ok, skipped, failed, RAW_DIR)
+    if ok:
+        record_run("tmdb_sync", downloaded=ok, skipped=skipped, failed=failed, complete=failed == 0)
     if failed:
         log.info("Jalankan ulang perintah yang sama untuk mencoba lagi film yang gagal.")
 

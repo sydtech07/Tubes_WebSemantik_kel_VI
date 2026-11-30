@@ -5,6 +5,8 @@ import logging
 import os
 import sys
 import time
+import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
@@ -22,6 +24,13 @@ for _d in (RAW_DIR, CLEAN_DIR, LOG_DIR):
 
 TMDB_BASE_URL = os.getenv("TMDB_BASE_URL", "https://api.themoviedb.org/3").rstrip("/")
 USER_AGENT = "CinelogStudentProject/0.1 (tugas besar Web Semantik & MSBD)"
+
+
+def record_run(name: str, **details) -> None:
+    path = LOG_DIR / (name + ".json")
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps({"completed_at": datetime.now(timezone.utc).isoformat(), **details}, indent=2), encoding="utf-8")
+    temporary.replace(path)
 
 
 def setup_logging(name: str) -> logging.Logger:

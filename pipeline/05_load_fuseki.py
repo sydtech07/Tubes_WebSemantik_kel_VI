@@ -16,7 +16,7 @@ import sys
 import requests
 from rdflib import Graph
 
-from common import USER_AGENT, setup_logging
+from common import USER_AGENT, setup_logging, record_run
 from rdfcommon import DATA_TTL, FUSEKI_URL, ONTOLOGY_FILE, DEFAULT_BASE, BASE_URI, load_ontology
 
 log = setup_logging("fuseki")
@@ -97,6 +97,7 @@ def main() -> None:
         log.warning("Jumlah triple berbeda. Periksa apakah ada graph lain di dataset atau unggahan sebagian.")
     else:
         log.info("Verifikasi berhasil: jumlah triple cocok.")
+    record_run("dataset_load", triples=remote, expected_triples=len(local), verified=remote == len(local))
 
 
 if __name__ == "__main__":

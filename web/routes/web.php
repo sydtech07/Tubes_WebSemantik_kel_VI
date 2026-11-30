@@ -42,6 +42,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/booking/{booking}/status-pembayaran', [BookingController::class, 'syncPayment'])->middleware('throttle:10,1')->name('bookings.payment-status');
 
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+        Route::get('/dataset', [\App\Http\Controllers\AdminOperationsController::class, 'dataset'])->name('dataset');
         Route::get('/', [AdminController::class, 'index'])->name('dashboard');
         Route::get('/ulasan/tambah', [AdminController::class, 'create'])->name('reviews.create');
         Route::post('/ulasan', [AdminController::class, 'store'])->name('reviews.store');
